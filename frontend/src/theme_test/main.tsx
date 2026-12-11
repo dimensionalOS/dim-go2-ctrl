@@ -2,7 +2,18 @@
 // skin. ?section=<name> shows one full-window section; without it every section is stacked (each in its own frame).
 // the stand-ins (clock, network) are installed before any app module runs: the app's modules are imported below,
 // dynamically, after stubs.ts has run
-import { cameraPicture, clickAll, coarsePointer, element, frame, NOW, resetStorage, setRoutes } from "./stubs.ts"
+import {
+    cameraPicture,
+    clickAll,
+    coarsePointer,
+    element,
+    frame,
+    markOverviewReady,
+    markReady,
+    NOW,
+    resetStorage,
+    setRoutes,
+} from "./stubs.ts"
 import "../dim-app/source/theme.css"
 import "../app.css"
 import type { Drive, Recording, RecordState, Robot, Settings, State } from "../state.ts"
@@ -385,7 +396,8 @@ if (name && SECTIONS[name]) {
             }
         }
         await clickAll(section.clicks ?? [])
-        document.documentElement.dataset.themeTestReady = "1"
+        // the camera picture (its poster) decoded, where there is one
+        await markReady(() => !section.camera || !!document.querySelector(".cam-wrap.live"))
     })()
 } else {
     // every section, each in its own frame (the App fills its window)
@@ -401,4 +413,5 @@ if (name && SECTIONS[name]) {
             skin ? `&skin=${skin}` : ""
         }" style="display:block;width:100%;height:900px;border:0;border-top:1px solid var(--border)"></iframe></section>`
     ).join("")
+    markOverviewReady()
 }

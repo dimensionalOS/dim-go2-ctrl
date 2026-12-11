@@ -128,19 +128,20 @@ class NoEventSource extends EventTarget {
 globalThis.EventSource = NoEventSource
 navigator.getGamepads = () => []
 
-/** Fixed per-section localStorage (the app's own keys only; Desktop's portal.* are the page's) */
+/** Fixed per-section localStorage: the app's own keys live in this page's memory, seeded with `values` (so a section's
+ * folds and choices never reach another section, or the next shot); Desktop's portal.* keys stay the real ones. */
 export function resetStorage(values: Record<string, unknown>) {
-    try {
-        for (const key of Object.keys(localStorage)) {
-            if (!key.startsWith("portal.")) {
-                localStorage.removeItem(key)
-            }
-        }
-        for (const [key, value] of Object.entries(values)) {
-            localStorage.setItem(key, JSON.stringify(value))
-        }
-    } catch {
-        // storage unavailable
+    const memory = new Map(Object.entries(values).map(([key, value]) => [key, JSON.stringify(value)]))
+    const own = (key: string) => !String(key).startsWith("portal.")
+    const { getItem, setItem, removeItem } = Storage.prototype
+    Storage.prototype.getItem = function (key: string) {
+        return own(key) ? memory.get(key) ?? null : getItem.call(this, key)
+    }
+    Storage.prototype.setItem = function (key: string, value: string) {
+        own(key) ? memory.set(key, String(value)) : setItem.call(this, key, value)
+    }
+    Storage.prototype.removeItem = function (key: string) {
+        own(key) ? memory.delete(key) : removeItem.call(this, key)
     }
 }
 
@@ -252,5 +253,36 @@ export function mjpegResponse(): Response {
             },
         }),
         { status: 200, headers: { "content-type": "multipart/x-mixed-replace; boundary=frame" } },
+    )
+}
+
+/** Resolves once `test()` is true (checked every 50 ms). */
+export async function until(test: () => boolean) {
+    while (!test()) {
+        await new Promise((r) => setTimeout(r, 50))
+    }
+}
+
+/** Two painted frames: a WebGL view's render loop has drawn what it was given. */
+export const painted = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
+
+/** Tells the shooter (cdp_shots.ts) the page is drawn: html[data-theme-test-ready="1"]. */
+export async function markReady(drawn: () => boolean = () => true) {
+    await until(drawn)
+    await document.fonts.ready
+    await painted()
+    document.documentElement.dataset.themeTestReady = "1"
+}
+
+/** The all-sections page: ready once every section frame in view says it is. */
+export function markOverviewReady() {
+    void markReady(() =>
+        [...document.querySelectorAll("iframe")].every((frame) => {
+            const box = frame.getBoundingClientRect()
+            if (box.top >= innerHeight || box.bottom <= 0) {
+                return true
+            }
+            return frame.contentDocument?.documentElement.dataset.themeTestReady === "1"
+        })
     )
 }
