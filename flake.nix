@@ -158,7 +158,7 @@
                 # the page: React + Vite against those modules, offline
                 frontend = pkgs.stdenvNoCC.mkDerivation {
                     name = "go2-dash-frontend";
-                    src = frontendFiles [ ./frontend/deno.json ./frontend/deno.lock ./frontend/index.html ./frontend/vite.config.ts ./frontend/src ];
+                    src = frontendFiles [ ./frontend/deno.json ./frontend/deno.lock ./frontend/index.html ./frontend/theme-test.html ./frontend/vite.config.ts ./frontend/src ];
                     nativeBuildInputs = [ deno ];
                     buildPhase = ''
                         ${denoEnv}

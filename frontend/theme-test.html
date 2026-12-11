@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <!-- the theme-test page: every themed component with fixed sample data, for screenshots in each skin.
+             ?skin=<id> overrides the saved skin; ?section=<name> shows one section (none: all of them, stacked). -->
+        <style>
+            html {
+                background: var(--bg, #05070d);
+                color-scheme: dark;
+            }
+        </style>
+        <script>
+            {
+                const skin = new URLSearchParams(location.search).get("skin")
+                if (skin) {
+                    try {
+                        localStorage.setItem("portal.theme", skin)
+                    } catch {
+                        // storage unavailable: the attribute below still applies
+                    }
+                }
+                try {
+                    localStorage.removeItem("portal.corners")
+                } catch {
+                    // storage unavailable
+                }
+                if (location.pathname.startsWith("/apps/")) {
+                    const root = document.documentElement
+                    try {
+                        root.dataset.skin = localStorage.getItem("portal.theme") || "portal"
+                    } catch {
+                        root.dataset.skin = "portal"
+                    }
+                    if (skin) {
+                        root.dataset.skin = skin
+                    }
+                    document.write('<link rel="stylesheet" href="/theme.css" data-dim-desktop-theme>')
+                }
+            }
+        </script>
+        <!-- this page only: nothing moves, so every screenshot is the same -->
+        <style>
+            *, *::before, *::after {
+                animation: none !important;
+                transition: none !important;
+                caret-color: transparent !important;
+            }
+        </style>
+        <meta name="color-scheme" content="light dark" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Go2 Ctrl · theme test</title>
+    </head>
+    <body>
+        <div id="root"></div>
+        <script type="module" src="./src/theme_test/main.tsx"></script>
+    </body>
+</html>

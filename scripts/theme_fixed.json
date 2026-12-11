@@ -1,0 +1,221 @@
+[
+    {
+        "file": "frontend/src/app.css",
+        "line": 78,
+        "match": "#000",
+        "reason": "camera letterbox: black frames video in every skin"
+    },
+    {
+        "file": "frontend/src/glassToGlass.ts",
+        "match": "#fff",
+        "reason": "glass-to-glass QR timing code: must be black on white for the camera to read it"
+    },
+    {
+        "file": "frontend/src/glassToGlass.ts",
+        "match": "#000",
+        "reason": "glass-to-glass QR timing code: must be black on white for the camera to read it"
+    },
+    {
+        "file": "frontend/src/app.css",
+        "match": "background: #fff;",
+        "line": 2500,
+        "reason": "QR quiet zone behind the timing code (white for the camera)"
+    },
+    {
+        "file": "frontend/src/app.css",
+        "match": "rgba(124, 200, 236, 0.25)",
+        "class": "b",
+        "token": "--glow",
+        "reason": "Portal's --primary as a literal in a glow"
+    },
+    {
+        "file": "frontend/src/app.css",
+        "match": "rgba(12, 18, 28, 0.88)",
+        "class": "b",
+        "token": "overlay (new group) / --glass",
+        "reason": "button backing over live video"
+    },
+    {
+        "file": "frontend/src/app.css",
+        "match": "rgba(35, 45, 60, 0.96)",
+        "class": "b",
+        "token": "overlay (new group) hover",
+        "reason": "button backing over live video"
+    },
+    {
+        "file": "frontend/src/app.css",
+        "match": "1px solid rgba(255, 255, 255, 0.45)",
+        "class": "b",
+        "token": "overlay line (new group)",
+        "reason": "over live video"
+    },
+    {
+        "file": "frontend/src/app.css",
+        "match": "color: #fff;",
+        "line": 1746,
+        "class": "b",
+        "token": "overlay fg (new group)",
+        "reason": "text over live video"
+    },
+    {
+        "file": "frontend/src/app.css",
+        "match": "#0005",
+        "class": "b",
+        "token": "--shadow-sm",
+        "reason": ""
+    },
+    {
+        "file": "frontend/src/app.css",
+        "match": "#0008",
+        "class": "b",
+        "token": "--shadow-md",
+        "reason": ""
+    },
+    {
+        "file": "frontend/src/app.css",
+        "match": "rgb(0 0 0 / 0.35)",
+        "class": "b",
+        "token": "--shadow-sm",
+        "reason": ""
+    },
+    {
+        "file": "frontend/src/app.css",
+        "match": "#b91c1c",
+        "reason": "record button red: record red, the same in every skin on purpose (M20 Ctrl copies it); a candidate for a record/solid-danger token"
+    },
+    {
+        "file": "frontend/src/app.css",
+        "match": "#dc2626",
+        "reason": "record button red: record red, the same in every skin on purpose (M20 Ctrl copies it); a candidate for a record/solid-danger token"
+    },
+    {
+        "file": "frontend/src/app.css",
+        "match": "border-color: #ef4444",
+        "reason": "record button: record red, the same in every skin on purpose (M20 Ctrl copies it); a candidate for a record/solid-danger token"
+    },
+    {
+        "file": "frontend/src/app.css",
+        "match": "white",
+        "line": 1769,
+        "reason": "dot on the record button: record red, the same in every skin on purpose (M20 Ctrl copies it); a candidate for a record/solid-danger token"
+    },
+    {
+        "file": "frontend/src/app.css",
+        "match": "white",
+        "line": 1772,
+        "reason": "record button text: record red, the same in every skin on purpose (M20 Ctrl copies it); a candidate for a record/solid-danger token"
+    },
+    {
+        "file": "frontend/src/app.css",
+        "match": "#fff",
+        "line": 1762,
+        "reason": "record button text: record red, the same in every skin on purpose (M20 Ctrl copies it); a candidate for a record/solid-danger token"
+    },
+    {
+        "file": "frontend/src/app.css",
+        "match": "#facc15",
+        "class": "b",
+        "token": "--warn",
+        "reason": "charging bolt"
+    },
+    {
+        "file": "frontend/src/app.css",
+        "match": "#000",
+        "line": 2059,
+        "class": "b",
+        "token": "--bg",
+        "reason": "bolt outline"
+    },
+    {
+        "file": "frontend/src/app.css",
+        "match": "rgba(120, 0, 0, 0.45)",
+        "class": "b",
+        "token": "color-mix(--danger, --scrim)",
+        "reason": "overheat scrim"
+    },
+    {
+        "file": "frontend/src/app.css",
+        "match": "rgba(0, 0, 0, 0.6)",
+        "class": "b",
+        "token": "overlay (new group)",
+        "reason": "readout backing over video"
+    },
+    {
+        "file": "frontend/src/app.css",
+        "match": "#4ea8ff",
+        "class": "b",
+        "token": "--info",
+        "reason": "motor heat, warm"
+    },
+    {
+        "file": "frontend/src/app.css",
+        "match": "#f5c518",
+        "class": "b",
+        "token": "--warn",
+        "reason": "motor heat, hot"
+    },
+    {
+        "file": "frontend/src/app.css",
+        "match": "#ff4d4f",
+        "class": "b",
+        "token": "--danger",
+        "reason": "motor heat, too hot"
+    },
+    {
+        "file": "frontend/src/app.css",
+        "match": "rgba(12, 18, 28, 0.55)",
+        "class": "b",
+        "token": "overlay (new group)",
+        "reason": "touch stick ring over video"
+    },
+    {
+        "file": "frontend/src/app.css",
+        "match": "rgba(255, 255, 255, 0.25)",
+        "class": "b",
+        "token": "overlay line (new group)",
+        "reason": "touch stick axis over video"
+    },
+    {
+        "file": "frontend/src/app.css",
+        "match": "rgba(255, 255, 255, 0.28)",
+        "class": "b",
+        "token": "overlay fg 28% (new group)",
+        "reason": "touch stick knob over video"
+    },
+    {
+        "file": "frontend/src/app.css",
+        "match": "rgba(255, 255, 255, 0.7)",
+        "class": "b",
+        "token": "overlay fg (new group)",
+        "reason": "touch stick over video"
+    },
+    {
+        "file": "frontend/src/app.css",
+        "match": "1.5px solid rgba(255, 255, 255, 0.45)",
+        "class": "b",
+        "token": "overlay line (new group)",
+        "reason": "touch stick ring over video"
+    },
+    {
+        "file": "frontend/src/app.css",
+        "match": "#b4232a",
+        "class": "b",
+        "token": "--danger (solid)",
+        "reason": "disk-full banner"
+    },
+    {
+        "file": "frontend/src/app.css",
+        "match": "#fff",
+        "line": 2532,
+        "class": "b",
+        "token": "--danger-fg (solid fg)",
+        "reason": "disk-full banner"
+    },
+    {
+        "file": "icon.svg",
+        "match": "",
+        "class": "b",
+        "token": "icon.* (the new format's app-icon vars: light/dark, primary, secondary)",
+        "reason": "app icon"
+    }
+]
