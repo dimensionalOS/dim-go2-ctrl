@@ -31,7 +31,7 @@ export function colorFor(id: string): string {
         h = (h * 31 + c.charCodeAt(0)) >>> 0
     }
     // the theme's categorical colors, so an avatar never brings in a hue the design docs don't have
-    return `var(--cat-${(h % 4) + 1})`
+    return `var(--dimos-desktop--chart--${(h % 4) + 1})`
 }
 
 export function validIp(text: string): boolean {

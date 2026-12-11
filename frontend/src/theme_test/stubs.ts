@@ -48,6 +48,9 @@ globalThis.fetch = (input: RequestInfo | URL, init?: RequestInit) => {
         if (body instanceof Response) {
             return Promise.resolve(body)
         }
+    } else if (path.startsWith("/gateways/desktop/themes")) {
+        // a Desktop without the themes API: onTheme falls back to the page's own /theme.css values
+        return Promise.resolve(new Response("", { status: 404 }))
     } else if (method === "GET") {
         console.warn(`theme-test: no fixture for ${method} ${path}`)
     }
