@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="5.5 5.5 53 53" width="64" height="64" role="img" aria-label="Go2 Ctrl">
-  <!-- dimOS app icon set v7: neon gradient glyph with a soft bloom, the logo's scan lines and a white-hot core; colors from the theme (--dimos-desktop--icon--primary, --dimos-desktop--icon--secondary, --dimos-desktop--mode--dark), today's as the fallbacks -->
+  <!-- dimOS app icon set v7: neon gradient glyph with a soft bloom, the logo's scan lines and a white-hot core; colors from the theme (icon primary, icon secondary, mode dark), today's as the fallbacks -->
   <defs>
     <filter id="bloom" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2"/></filter>
     <linearGradient id="a" gradientUnits="userSpaceOnUse" x1="0" y1="14" x2="0" y2="50"><stop offset="0" stop-color="#fff27a" style="stop-color: var(--dimos-desktop--icon--secondary, #fff27a)"/><stop offset="1" stop-color="#ff8a1f" style="stop-color: color-mix(in oklab, var(--dimos-desktop--icon--primary, #ff8a1f) calc(60% + 40% * var(--dimos-desktop--mode--dark, 1)), #000)"/></linearGradient>
