@@ -129,10 +129,10 @@ globalThis.EventSource = NoEventSource
 navigator.getGamepads = () => []
 
 /** Fixed per-section localStorage: the app's own keys live in this page's memory, seeded with `values` (so a section's
- * folds and choices never reach another section, or the next shot); Desktop's portal.* keys stay the real ones. */
+ * folds and choices never reach another section, or the next shot); Desktop's portal.* and dimos.theme* keys stay the real ones. */
 export function resetStorage(values: Record<string, unknown>) {
     const memory = new Map(Object.entries(values).map(([key, value]) => [key, JSON.stringify(value)]))
-    const own = (key: string) => !String(key).startsWith("portal.")
+    const own = (key: string) => !String(key).startsWith("portal.") && !String(key).startsWith("dimos.theme")
     const { getItem, setItem, removeItem } = Storage.prototype
     Storage.prototype.getItem = function (key: string) {
         return own(key) ? memory.get(key) ?? null : getItem.call(this, key)
@@ -207,13 +207,13 @@ export function cameraPicture(width = 1280, height = 720, type = "image/png"): s
 /** Paints the fixed camera picture onto `g`. */
 export function paintCamera(g: CanvasRenderingContext2D, width: number, height: number) {
     const sky = g.createLinearGradient(0, 0, 0, height)
-    sky.addColorStop(0, "#c9ccd1")
-    sky.addColorStop(0.55, "#9da3ab")
-    sky.addColorStop(0.551, "#6d655c")
-    sky.addColorStop(1, "#4a443d")
+    sky.addColorStop(0, "#c9ccd1") // theme-ok: the fake camera picture (data, not style)
+    sky.addColorStop(0.55, "#9da3ab") // theme-ok: the fake camera picture (data, not style)
+    sky.addColorStop(0.551, "#6d655c") // theme-ok: the fake camera picture (data, not style)
+    sky.addColorStop(1, "#4a443d") // theme-ok: the fake camera picture (data, not style)
     g.fillStyle = sky
     g.fillRect(0, 0, width, height)
-    g.strokeStyle = "rgba(255,255,255,0.18)"
+    g.strokeStyle = "rgba(255,255,255,0.18)" // theme-ok: the fake camera picture (data, not style)
     g.lineWidth = 2
     const horizon = height * 0.55
     for (let i = -10; i <= 10; i++) {
@@ -229,11 +229,11 @@ export function paintCamera(g: CanvasRenderingContext2D, width: number, height: 
         g.lineTo(width, y)
         g.stroke()
     }
-    g.fillStyle = "#3b3f46"
+    g.fillStyle = "#3b3f46" // theme-ok: the fake camera picture (data, not style)
     g.fillRect(width * 0.62, height * 0.22, width * 0.12, height * 0.33)
-    g.fillStyle = "#b07a3a"
+    g.fillStyle = "#b07a3a" // theme-ok: the fake camera picture (data, not style)
     g.fillRect(width * 0.22, height * 0.45, width * 0.16, height * 0.2)
-    g.fillStyle = "#8c5f2c"
+    g.fillStyle = "#8c5f2c" // theme-ok: the fake camera picture (data, not style)
     g.fillRect(width * 0.22, height * 0.45, width * 0.16, height * 0.04)
 }
 

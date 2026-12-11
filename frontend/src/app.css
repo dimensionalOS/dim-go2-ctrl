@@ -1,6 +1,6 @@
-/* a box (a robot row, a menu, a log): rounds like a card, never a pill skin's 999px control --radius */
+/* a box (a robot row, a menu, a log): rounds like a card, never a pill skin's 999px control --dimos-desktop--effect--radius-md */
 :root {
-    --box-radius: min(var(--radius), var(--radius-lg));
+    --box-radius: min(var(--dimos-desktop--effect--radius-md), var(--dimos-desktop--effect--radius-lg));
 }
 html, body {
     height: 100%;
@@ -8,9 +8,9 @@ html, body {
     overflow: hidden;
 }
 body {
-    color: var(--fg);
-    background: var(--bg);
-    font-family: var(--sans);
+    color: var(--dimos-desktop--primary--fg--normal);
+    background: var(--dimos-desktop--primary--bg--page);
+    font-family: var(--dimos-desktop--font--body);
 }
 
 /* ── main stage: reserved for the per-dog dashboard (battery, camera, …) ── */
@@ -26,7 +26,7 @@ body {
 .stage .empty {
     text-align: center;
     max-width: 360px;
-    color: var(--muted-fg);
+    color: var(--dimos-desktop--primary--fg--muted);
 }
 .stage .empty .glyph {
     font-size: 44px;
@@ -36,7 +36,7 @@ body {
 .stage .empty h1 {
     font-size: 16px;
     font-weight: 600;
-    color: var(--fg);
+    color: var(--dimos-desktop--primary--fg--normal);
     margin: 0 0 8px;
     letter-spacing: 0.02em;
 }
@@ -48,7 +48,7 @@ body {
 /* Research: titles in the display serif (the doc: "Instrument Serif · titles, greetings, the clock, card names") */
 body.science:not(.dark) .stage .empty h1,
 body.science:not(.dark) .ctl-top .nm {
-    font: 400 26px/1.15 var(--display);
+    font: 400 26px/1.15 var(--dimos-desktop--font--display);
     letter-spacing: -0.01em;
 }
 body.science:not(.dark) .ctl-top .nm {
@@ -75,7 +75,7 @@ body.science:not(.dark) .ctl-top .nm {
     position: absolute;
     inset: 0;
     overflow: hidden;
-    background: #000;
+    background: #000; /* theme-ok: camera letterbox: black frames video in every theme */
     display: flex;
     align-items: center;
     justify-content: center;
@@ -93,15 +93,15 @@ body.science:not(.dark) .ctl-top .nm {
     gap: 12px;
     padding: 12px 14px;
     pointer-events: none;
-    background: linear-gradient(to bottom, color-mix(in srgb, var(--bg) 78%, transparent), transparent);
+    background: linear-gradient(to bottom, color-mix(in srgb, var(--dimos-desktop--primary--bg--page) 78%, transparent), transparent);
 }
 .ctl-top > * {
     pointer-events: auto;
 }
 /* Research: a paper bar over the video (a paper-colored fade over black read as a grey smear) */
 body.science:not(.dark) .ctl-top {
-    background: var(--card);
-    border-bottom: 1px solid var(--line);
+    background: var(--dimos-desktop--overlay--card);
+    border-bottom: 1px solid var(--dimos-desktop--line--normal);
     padding: 8px 14px;
 }
 .ctl-top .nm {
@@ -111,7 +111,7 @@ body.science:not(.dark) .ctl-top {
 }
 .ctl-top .ctl-ip {
     font-size: 11px;
-    color: var(--muted-fg);
+    color: var(--dimos-desktop--primary--fg--muted);
 }
 .ctl-top .spacer {
     flex: 1;
@@ -136,7 +136,7 @@ body.science:not(.dark) .ctl-top {
     align-items: center;
     justify-content: center;
     gap: 10px;
-    color: var(--muted-fg);
+    color: var(--dimos-desktop--primary--fg--muted);
     font-size: 13px;
     text-align: center;
     padding: 24px;
@@ -196,8 +196,8 @@ body.science:not(.dark) .ctl-top {
     height: 6px;
 }
 .cmd-scroll::-webkit-scrollbar-thumb {
-    background: var(--border);
-    border-radius: 3px;
+    background: var(--dimos-desktop--line--normal);
+    border-radius: 3px; /* theme-ok: a small fixed radius; the theme radii (0-10px) would reshape it per theme */
 }
 /* slash-search field, revealed on "/" — filters the command list */
 .cmd-search {
@@ -206,13 +206,13 @@ body.science:not(.dark) .ctl-top {
     gap: 6px;
     flex: 0 0 auto;
     padding: 0 0 0 9px;
-    border-color: var(--ring);
+    border-color: var(--dimos-desktop--line--focus);
 }
 .cmd-bar.searching .cmd-search {
     display: flex;
 }
 .cmd-search .ico {
-    color: var(--muted-fg);
+    color: var(--dimos-desktop--primary--fg--muted);
     display: inline-flex;
 }
 .cmd-search .dim-input {
@@ -238,12 +238,12 @@ body.science.dark .cmd-search .dim-input:focus {
     flex: 0 0 auto;
 }
 .act.ok {
-    border-color: var(--ok);
-    color: var(--ok);
+    border-color: var(--dimos-desktop--primary--fg--ok);
+    color: var(--dimos-desktop--primary--fg--ok);
 }
 .act.err {
-    border-color: var(--danger);
-    color: var(--danger);
+    border-color: var(--dimos-desktop--primary--fg--danger);
+    color: var(--dimos-desktop--primary--fg--danger);
 }
 .act.nomatch {
     display: none;
@@ -293,9 +293,9 @@ body.science.dark .cmd-search .dim-input:focus {
     font-size: 17px;
 }
 .dbtn.held {
-    color: var(--primary-fg);
-    background: var(--primary);
-    border-color: var(--primary);
+    color: var(--dimos-desktop--solid--fg--normal);
+    background: var(--dimos-desktop--primary--fg--accent);
+    border-color: var(--dimos-desktop--primary--fg--accent);
 }
 .dbtn.sl {
     grid-column: 1;
@@ -328,7 +328,7 @@ body.science.dark .cmd-search .dim-input:focus {
     right: 14px;
     top: 52px;
     z-index: 6;
-    font-family: var(--mono);
+    font-family: var(--dimos-desktop--font--mono);
     font-size: 12px;
     line-height: 1.5;
 }
@@ -343,7 +343,7 @@ body.science.dark .cmd-search .dim-input:focus {
     z-index: 40;
     display: flex;
     flex-direction: column;
-    box-shadow: var(--shadow-lg);
+    box-shadow: var(--dimos-desktop--effect--shadow-lg);
     overflow: hidden;
     transition: transform 0.32s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.32s;
 }
@@ -358,7 +358,7 @@ body.science.dark .cmd-search .dim-input:focus {
     align-items: center;
     gap: 10px;
     padding: 13px 15px;
-    border-bottom: 1px solid var(--border);
+    border-bottom: 1px solid var(--dimos-desktop--line--normal);
     flex: none;
 }
 .p-head .spacer {
@@ -380,18 +380,18 @@ body.science.dark .cmd-search .dim-input:focus {
     font-size: 10px;
     letter-spacing: 0.04em;
     text-transform: uppercase;
-    color: var(--muted-fg);
+    color: var(--dimos-desktop--primary--fg--muted);
 }
 .kbd-hint kbd {
-    font-family: var(--mono);
+    font-family: var(--dimos-desktop--font--mono);
     font-size: 10px;
     line-height: 1;
     text-transform: none;
-    color: var(--fg);
-    background: var(--bg);
-    border: 1px solid var(--border);
+    color: var(--dimos-desktop--primary--fg--normal);
+    background: var(--dimos-desktop--primary--bg--page);
+    border: 1px solid var(--dimos-desktop--line--normal);
     border-bottom-width: 2px;
-    border-radius: var(--radius-sm);
+    border-radius: var(--dimos-desktop--effect--radius-sm);
     padding: 2px 5px;
 }
 
@@ -400,7 +400,7 @@ body.science.dark .cmd-search .dim-input:focus {
     align-items: center;
     gap: 10px;
     padding: 11px 15px;
-    border-bottom: 1px solid var(--border);
+    border-bottom: 1px solid var(--dimos-desktop--line--normal);
     flex: none;
 }
 /* drive-a-known-IP-directly row (Drive button appears only once a valid IP is typed) */
@@ -409,7 +409,7 @@ body.science.dark .cmd-search .dim-input:focus {
     align-items: center;
     gap: 8px;
     padding: 10px 15px;
-    border-bottom: 1px solid var(--border);
+    border-bottom: 1px solid var(--dimos-desktop--line--normal);
     flex: none;
 }
 .p-manual .dim-input {
@@ -426,7 +426,7 @@ body.science.dark .cmd-search .dim-input:focus {
 }
 .status {
     font-size: 12px;
-    color: var(--muted-fg);
+    color: var(--dimos-desktop--primary--fg--muted);
     display: flex;
     align-items: center;
     gap: 7px;
@@ -434,19 +434,19 @@ body.science.dark .cmd-search .dim-input:focus {
 .dot {
     width: 8px;
     height: 8px;
-    border-radius: 50%;
-    background: var(--muted-fg);
+    border-radius: 50%; /* theme-ok: a circle: functional shape, the theme's round radius is 0 in square themes */
+    background: var(--dimos-desktop--primary--fg--muted);
     flex: none;
 }
 .dot.scanning {
-    background: var(--primary);
+    background: var(--dimos-desktop--primary--fg--accent);
     animation: pulse 1s ease-in-out infinite;
 }
 .dot.ok {
-    background: var(--ok);
+    background: var(--dimos-desktop--primary--fg--ok);
 }
 .dot.err {
-    background: var(--danger);
+    background: var(--dimos-desktop--primary--fg--danger);
 }
 @keyframes pulse {
     0%, 100% {
@@ -462,14 +462,14 @@ body.science.dark .cmd-search .dim-input:focus {
    normally-hover-only action buttons so they can be reached. */
 .nav-focus {
     outline: none;
-    border-color: var(--ring);
-    box-shadow: 0 0 0 3px var(--ring-soft);
+    border-color: var(--dimos-desktop--line--focus);
+    box-shadow: 0 0 0 3px var(--dimos-desktop--state--ring);
 }
 body.science.dark .nav-focus {
-    box-shadow: 0 0 0 1px var(--primary), 0 0 14px rgba(124, 200, 236, 0.25);
+    box-shadow: 0 0 0 1px var(--dimos-desktop--primary--fg--accent), 0 0 14px color-mix(in srgb, var(--dimos-desktop--primary--fg--accent) 25%, transparent);
 }
 .dog.nav-dog {
-    background: var(--accent);
+    background: var(--dimos-desktop--compat--accent);
 }
 .dog.nav-dog .rowbtn {
     opacity: 1;
@@ -482,16 +482,16 @@ body.science.dark .nav-focus {
 }
 .list .none {
     text-align: center;
-    color: var(--muted-fg);
+    color: var(--dimos-desktop--primary--fg--muted);
     font-size: 12px;
     line-height: 1.6;
     padding: 32px 18px;
 }
 .list .none.err {
-    color: var(--danger);
+    color: var(--dimos-desktop--primary--fg--danger);
 }
 .list .none.warn {
-    color: var(--warn);
+    color: var(--dimos-desktop--primary--fg--warn);
     padding: 14px 18px 0;
 }
 
@@ -503,7 +503,7 @@ body.science.dark .nav-focus {
     transition: background 0.14s;
 }
 .dog:hover {
-    background: var(--accent);
+    background: var(--dimos-desktop--compat--accent);
 }
 .dog .row {
     display: flex;
@@ -524,9 +524,9 @@ body.science.dark .nav-focus {
 .av {
     width: 26px;
     height: 26px;
-    border-radius: 50%;
+    border-radius: 50%; /* theme-ok: a circle: functional shape, the theme's round radius is 0 in square themes */
     flex: none;
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fg) 18%, transparent), var(--shadow-xs);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dimos-desktop--primary--fg--normal) 18%, transparent), var(--dimos-desktop--effect--shadow-xs);
 }
 .meta {
     /* room for the name and the IP chip before the buttons wrap below */
@@ -542,8 +542,8 @@ body.science.dark .nav-focus {
 }
 .sub {
     font-size: 11px;
-    color: var(--muted-fg);
-    font-family: var(--mono);
+    color: var(--dimos-desktop--primary--fg--muted);
+    font-family: var(--dimos-desktop--font--mono);
     margin-top: 2px;
     display: flex;
     align-items: center;
@@ -559,36 +559,36 @@ body.science.dark .nav-focus {
     align-items: center;
     gap: 4px;
     cursor: pointer;
-    color: var(--fg);
-    background: var(--bg);
-    border: 1px solid var(--border);
-    border-radius: 999px;
+    color: var(--dimos-desktop--primary--fg--normal);
+    background: var(--dimos-desktop--primary--bg--page);
+    border: 1px solid var(--dimos-desktop--line--normal);
+    border-radius: 999px; /* theme-ok: a circle: functional shape, the theme's round radius is 0 in square themes */
     padding: 1px 7px;
     line-height: 1.5;
     transition: color 0.14s, border-color 0.14s;
 }
 .ip:hover {
-    color: var(--primary);
-    border-color: var(--ring);
+    color: var(--dimos-desktop--primary--fg--accent);
+    border-color: var(--dimos-desktop--line--focus);
 }
 .cp {
     display: inline-flex;
     opacity: 0.55;
 }
 .ip.copied {
-    color: var(--ok);
-    border-color: var(--ok);
+    color: var(--dimos-desktop--primary--fg--ok);
+    border-color: var(--dimos-desktop--primary--fg--ok);
 }
 .ip.copied .cp {
     opacity: 1;
 }
 .dog.cached {
-    outline: 1px dotted color-mix(in srgb, var(--ring) 80%, transparent);
+    outline: 1px dotted color-mix(in srgb, var(--dimos-desktop--line--focus) 80%, transparent);
     outline-offset: -2px;
 }
 .ip.cached {
     border-style: dotted;
-    color: var(--muted-fg);
+    color: var(--dimos-desktop--primary--fg--muted);
 }
 .sub .serial {
     flex: 1;
@@ -607,15 +607,15 @@ body.science.dark .nav-focus {
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    font-family: var(--sans);
+    font-family: var(--dimos-desktop--font--body);
     font-size: 10.5px;
-    color: var(--muted-fg);
+    color: var(--dimos-desktop--primary--fg--muted);
 }
 .waiting .wd {
     width: 6px;
     height: 6px;
-    border-radius: 50%;
-    background: var(--primary);
+    border-radius: 50%; /* theme-ok: a circle: functional shape, the theme's round radius is 0 in square themes */
+    background: var(--dimos-desktop--primary--fg--accent);
     animation: pulse 1s ease-in-out infinite;
 }
 .dog .rowbtn {
@@ -623,7 +623,7 @@ body.science.dark .nav-focus {
     height: 24px;
     padding: 0;
     flex: none;
-    color: var(--muted-fg);
+    color: var(--dimos-desktop--primary--fg--muted);
     opacity: 0;
     transition: opacity 0.14s, color 0.14s;
 }
@@ -636,14 +636,14 @@ body.science.dark .nav-focus {
     opacity: 1;
 }
 .dog.menu-open .kebab {
-    color: var(--primary);
+    color: var(--dimos-desktop--primary--fg--accent);
     opacity: 1;
 }
 .dog:hover .rowbtn, .dog.active .rowbtn {
     opacity: 1;
 }
 .rowbtn:hover {
-    color: var(--fg);
+    color: var(--dimos-desktop--primary--fg--normal);
 }
 
 /* details panel (ⓘ) — every identifier we know, each click-to-copy */
@@ -651,8 +651,8 @@ body.science.dark .nav-focus {
     margin: 8px 2px 2px;
     padding: 8px 10px;
     border-radius: var(--box-radius);
-    background: var(--bg);
-    border: 1px solid var(--border);
+    background: var(--dimos-desktop--primary--bg--page);
+    border: 1px solid var(--dimos-desktop--line--normal);
 }
 .d-row {
     display: flex;
@@ -662,12 +662,12 @@ body.science.dark .nav-focus {
     font-size: 11.5px;
 }
 .d-row + .d-row {
-    border-top: 1px solid color-mix(in srgb, var(--border) 55%, transparent);
+    border-top: 1px solid color-mix(in srgb, var(--dimos-desktop--line--normal) 55%, transparent);
 }
 .d-k {
     flex: none;
     width: 92px;
-    color: var(--muted-fg);
+    color: var(--dimos-desktop--primary--fg--muted);
 }
 .d-v {
     flex: 1;
@@ -676,8 +676,8 @@ body.science.dark .nav-focus {
     align-items: center;
     gap: 5px;
     cursor: pointer;
-    font-family: var(--mono);
-    color: var(--fg);
+    font-family: var(--dimos-desktop--font--mono);
+    color: var(--dimos-desktop--primary--fg--normal);
     word-break: break-all;
 }
 .d-v .cp {
@@ -685,27 +685,27 @@ body.science.dark .nav-focus {
     flex: none;
 }
 .d-v:hover {
-    color: var(--primary);
+    color: var(--dimos-desktop--primary--fg--accent);
 }
 .d-v.copied {
-    color: var(--ok);
+    color: var(--dimos-desktop--primary--fg--ok);
 }
 .d-v.copied .cp {
     opacity: 1;
 }
 .d-empty {
     font-size: 11.5px;
-    color: var(--muted-fg);
+    color: var(--dimos-desktop--primary--fg--muted);
 }
 .d-row .dim-input {
     flex: 1;
     min-width: 0;
-    font-family: var(--mono);
+    font-family: var(--dimos-desktop--font--mono);
     font-size: 11px;
     padding: 3px 6px;
 }
 .d-row .dim-input.bad {
-    border-color: var(--danger);
+    border-color: var(--dimos-desktop--primary--fg--danger);
 }
 .dim-btn.mini {
     margin-top: 7px;
@@ -723,10 +723,10 @@ body.science.dark .nav-focus {
     top: 38px;
     z-index: 5;
     min-width: 152px;
-    background: var(--card);
-    border: 1px solid var(--border);
+    background: var(--dimos-desktop--overlay--card);
+    border: 1px solid var(--dimos-desktop--line--normal);
     border-radius: var(--box-radius);
-    box-shadow: var(--shadow-lg);
+    box-shadow: var(--dimos-desktop--effect--shadow-lg);
     padding: 4px;
     display: none;
 }
@@ -742,14 +742,14 @@ body.science.dark .nav-focus {
     cursor: pointer;
     font: inherit;
     font-size: 12.5px;
-    color: var(--fg);
+    color: var(--dimos-desktop--primary--fg--normal);
     background: transparent;
     border: 0;
-    border-radius: var(--radius-sm);
+    border-radius: var(--dimos-desktop--effect--radius-sm);
     padding: 7px 9px;
 }
 .menu button:hover {
-    background: var(--accent);
+    background: var(--dimos-desktop--compat--accent);
 }
 .menu button > .dim-icon {
     margin-right: 7px;
@@ -759,7 +759,7 @@ body.science.dark .nav-focus {
     width: 15px;
     margin-right: 7px;
     font-size: 12px;
-    color: var(--muted-fg);
+    color: var(--dimos-desktop--primary--fg--muted);
     justify-content: center;
 }
 
@@ -768,7 +768,7 @@ body.science.dark .nav-focus {
     font-size: 13.5px;
     font-weight: 600;
     padding: 3px 7px;
-    border-color: var(--ring);
+    border-color: var(--dimos-desktop--line--focus);
 }
 
 /* "Drive" button — the card's primary action, right-aligned on the identity row.
@@ -784,7 +784,7 @@ body.science.dark .nav-focus {
 .form {
     margin-top: 10px;
     padding-top: 10px;
-    border-top: 1px solid var(--border);
+    border-top: 1px solid var(--dimos-desktop--line--normal);
     display: none;
 }
 .dog.form-open .form {
@@ -815,19 +815,19 @@ body.science.dark .nav-focus {
 }
 .log {
     margin-top: 9px;
-    font-family: var(--mono);
+    font-family: var(--dimos-desktop--font--mono);
     font-size: 11px;
     line-height: 1.5;
-    color: var(--muted-fg);
+    color: var(--dimos-desktop--primary--fg--muted);
     max-height: 130px;
     overflow: auto;
     white-space: pre-wrap;
 }
 .log .ok {
-    color: var(--ok);
+    color: var(--dimos-desktop--primary--fg--ok);
 }
 .log .err {
-    color: var(--danger);
+    color: var(--dimos-desktop--primary--fg--danger);
 }
 
 /* "you're on a different network" warning under the SSID field */
@@ -845,12 +845,12 @@ body.science.dark .nav-focus {
     margin: -3px 0 9px;
     font-size: 10.5px;
     line-height: 1.45;
-    color: var(--muted-fg);
+    color: var(--dimos-desktop--primary--fg--muted);
 }
 
 /* ARP fallback: unverified dog card */
 .dog.arp {
-    border: 1px dashed color-mix(in srgb, var(--warn) 45%, transparent);
+    border: 1px dashed color-mix(in srgb, var(--dimos-desktop--primary--fg--warn) 45%, transparent);
 }
 .av.arp-av {
     display: inline-flex;
@@ -858,8 +858,8 @@ body.science.dark .nav-focus {
     justify-content: center;
     font-size: 13px;
     box-shadow: none;
-    color: var(--warn);
-    background: color-mix(in srgb, var(--warn) 22%, transparent);
+    color: var(--dimos-desktop--primary--fg--warn);
+    background: color-mix(in srgb, var(--dimos-desktop--primary--fg--warn) 22%, transparent);
 }
 
 /* reopen tab (left edge, visible when panel is slid away) */
@@ -877,7 +877,7 @@ body.science.dark .nav-focus {
 /* Unitree accounts (AES keys) — a collapsible section like the help one */
 .p-accounts {
     flex: none;
-    border-top: 1px solid var(--border);
+    border-top: 1px solid var(--dimos-desktop--line--normal);
     padding: 7px 14px 11px;
 }
 .p-accounts.open .help-toggle .hc {
@@ -895,7 +895,7 @@ body.science.dark .nav-focus {
 }
 @keyframes acct-flash {
     0% {
-        background: var(--ring-soft);
+        background: var(--dimos-desktop--state--ring);
     }
     100% {
         background: transparent;
@@ -904,7 +904,7 @@ body.science.dark .nav-focus {
 .acct-hint {
     font-size: 11px;
     line-height: 1.45;
-    color: var(--muted-fg);
+    color: var(--dimos-desktop--primary--fg--muted);
     margin: 4px 0 8px;
 }
 .acct {
@@ -915,14 +915,14 @@ body.science.dark .nav-focus {
     font-size: 12px;
 }
 .acct + .acct {
-    border-top: 1px solid color-mix(in srgb, var(--border) 55%, transparent);
+    border-top: 1px solid color-mix(in srgb, var(--dimos-desktop--line--normal) 55%, transparent);
 }
 .acct .a-main {
     flex: 1;
     min-width: 0;
 }
 .acct .a-email {
-    color: var(--fg);
+    color: var(--dimos-desktop--primary--fg--normal);
     font-weight: 600;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -930,11 +930,11 @@ body.science.dark .nav-focus {
 }
 .acct .a-sub {
     font-size: 10.5px;
-    color: var(--muted-fg);
+    color: var(--dimos-desktop--primary--fg--muted);
     line-height: 1.4;
 }
 .acct .a-sub.err {
-    color: var(--danger);
+    color: var(--dimos-desktop--primary--fg--danger);
 }
 .acct .dim-btn {
     flex: none;
@@ -943,10 +943,10 @@ body.science.dark .nav-focus {
     width: 24px;
     height: 24px;
     padding: 0;
-    color: var(--muted-fg);
+    color: var(--dimos-desktop--primary--fg--muted);
 }
 .acct .a-rm:hover {
-    color: var(--danger);
+    color: var(--dimos-desktop--primary--fg--danger);
 }
 .p-accounts .form.cloud {
     margin-top: 6px;
@@ -957,7 +957,7 @@ body.science.dark .nav-focus {
 }
 .acct-empty {
     font-size: 11.5px;
-    color: var(--muted-fg);
+    color: var(--dimos-desktop--primary--fg--muted);
     padding: 4px 0;
 }
 .ctl-err .dim-btn {
@@ -966,7 +966,7 @@ body.science.dark .nav-focus {
 }
 .p-help {
     flex: none;
-    border-top: 1px solid var(--border);
+    border-top: 1px solid var(--dimos-desktop--line--normal);
     padding: 7px 14px 11px;
 }
 .help-toggle.dim-btn {
@@ -977,10 +977,10 @@ body.science.dark .nav-focus {
     width: 100%;
     text-align: left;
     padding: 6px 4px;
-    color: var(--muted-fg);
+    color: var(--dimos-desktop--primary--fg--muted);
 }
 .help-toggle.dim-btn:hover {
-    color: var(--fg);
+    color: var(--dimos-desktop--primary--fg--normal);
 }
 .help-toggle .hc {
     display: inline-flex;
@@ -993,7 +993,7 @@ body.science.dark .nav-focus {
     display: none;
     font-size: 11.5px;
     line-height: 1.5;
-    color: var(--muted-fg);
+    color: var(--dimos-desktop--primary--fg--muted);
     margin-top: 3px;
 }
 .p-help.open .help-body {
@@ -1003,7 +1003,7 @@ body.science.dark .nav-focus {
     margin: 6px 0;
 }
 .help-body b {
-    color: var(--fg);
+    color: var(--dimos-desktop--primary--fg--normal);
     font-weight: 600;
 }
 .help-body ul {
@@ -1014,18 +1014,18 @@ body.science.dark .nav-focus {
     margin: 5px 0;
 }
 .help-body code {
-    font-family: var(--mono);
+    font-family: var(--dimos-desktop--font--mono);
     font-size: 10.5px;
-    background: var(--bg);
+    background: var(--dimos-desktop--primary--bg--page);
     padding: 1px 4px;
-    border-radius: var(--radius-sm);
+    border-radius: var(--dimos-desktop--effect--radius-sm);
 }
 .help-cmd {
-    font-family: var(--mono);
+    font-family: var(--dimos-desktop--font--mono);
     font-size: 10.5px;
-    color: var(--fg);
-    background: var(--bg);
-    border: 1px solid var(--border);
+    color: var(--dimos-desktop--primary--fg--normal);
+    background: var(--dimos-desktop--primary--bg--page);
+    border: 1px solid var(--dimos-desktop--line--normal);
     border-radius: var(--box-radius);
     padding: 6px 8px;
     margin: 5px 0;
@@ -1035,11 +1035,11 @@ body.science.dark .nav-focus {
     transition: border-color 0.12s;
 }
 .help-cmd:hover {
-    border-color: var(--ring);
+    border-color: var(--dimos-desktop--line--focus);
 }
 .help-cmd.copied {
-    border-color: var(--ok);
-    color: var(--ok);
+    border-color: var(--dimos-desktop--primary--fg--ok);
+    color: var(--dimos-desktop--primary--fg--ok);
 }
 
 /* phone: the panel takes the width (the stage's empty-state text showed through beside it) */
@@ -1067,7 +1067,7 @@ body.science.dark .nav-focus {
     padding: 0;
     list-style: none;
     font-size: 12px;
-    color: var(--muted-fg);
+    color: var(--dimos-desktop--primary--fg--muted);
 }
 .su-steps li {
     display: inline-flex;
@@ -1080,21 +1080,21 @@ body.science.dark .nav-focus {
     justify-content: center;
     width: 18px;
     height: 18px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-round);
-    font: 11px/1 var(--mono);
+    border: 1px solid var(--dimos-desktop--line--normal);
+    border-radius: var(--dimos-desktop--effect--radius-round);
+    font: 11px/1 var(--dimos-desktop--font--mono);
 }
 .su-steps li.now {
-    color: var(--fg);
+    color: var(--dimos-desktop--primary--fg--normal);
     font-weight: 600;
 }
 .su-steps li.now .n {
-    border-color: var(--primary);
-    color: var(--primary);
+    border-color: var(--dimos-desktop--primary--fg--accent);
+    color: var(--dimos-desktop--primary--fg--accent);
 }
 .su-steps li.done .n {
-    border-color: var(--ok);
-    color: var(--ok);
+    border-color: var(--dimos-desktop--primary--fg--ok);
+    color: var(--dimos-desktop--primary--fg--ok);
 }
 .su-choices {
     display: grid;
@@ -1109,17 +1109,17 @@ body.science.dark .nav-focus {
     gap: 12px;
     text-align: left;
     padding: 14px;
-    color: var(--fg);
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
+    color: var(--dimos-desktop--primary--fg--normal);
+    background: var(--dimos-desktop--overlay--card);
+    border: 1px solid var(--dimos-desktop--line--normal);
+    border-radius: var(--dimos-desktop--effect--radius-lg);
     font: inherit;
     transition: border-color 0.12s ease, background 0.12s ease;
 }
 .su-choice:hover,
 .su-choice:focus-visible {
-    border-color: var(--primary);
-    background: var(--primary-soft);
+    border-color: var(--dimos-desktop--primary--fg--accent);
+    background: var(--dimos-desktop--tint--bg--accent);
     outline: none;
 }
 .su-choice.wide {
@@ -1127,7 +1127,7 @@ body.science.dark .nav-focus {
 }
 .su-choice svg {
     flex: none;
-    color: var(--primary);
+    color: var(--dimos-desktop--primary--fg--accent);
 }
 .su-choice b,
 .su-robot b {
@@ -1141,7 +1141,7 @@ body.science.dark .nav-focus {
     margin-top: 3px;
     font-size: 12.5px;
     line-height: 1.4;
-    color: var(--muted-fg);
+    color: var(--dimos-desktop--primary--fg--muted);
 }
 .setup .spacer {
     flex: 1;
@@ -1152,10 +1152,10 @@ body.science.dark .nav-focus {
     padding: 0;
     background: none;
     border: none;
-    border-bottom: 1px solid var(--primary-soft);
+    border-bottom: 1px solid var(--dimos-desktop--tint--bg--accent);
     font: inherit;
     font-size: 13px;
-    color: var(--primary);
+    color: var(--dimos-desktop--primary--fg--accent);
 }
 .setup .dim-empty-actions {
     align-items: center;
@@ -1165,7 +1165,7 @@ body.science.dark .nav-focus {
     padding-left: 20px;
     font-size: 13.5px;
     line-height: 1.6;
-    color: var(--fg);
+    color: var(--dimos-desktop--primary--fg--normal);
 }
 .su-note {
     font-size: 13px;
@@ -1175,14 +1175,14 @@ body.science.dark .nav-focus {
 .su-hint {
     font-size: 12.5px;
     line-height: 1.5;
-    color: var(--muted-fg);
+    color: var(--dimos-desktop--primary--fg--muted);
 }
 .su-busy {
     display: flex;
     flex-direction: column;
     gap: 8px;
     font-size: 13px;
-    color: var(--muted-fg);
+    color: var(--dimos-desktop--primary--fg--muted);
 }
 .dim-progress.indeterminate > span {
     width: 30%;
@@ -1207,16 +1207,16 @@ body.science.dark .nav-focus {
     align-items: center;
     gap: 12px;
     padding: 11px 14px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    background: var(--card);
+    border: 1px solid var(--dimos-desktop--line--normal);
+    border-radius: var(--dimos-desktop--effect--radius-lg);
+    background: var(--dimos-desktop--overlay--card);
 }
 .su-robot.on {
-    border-color: var(--primary);
-    background: var(--primary-soft);
+    border-color: var(--dimos-desktop--primary--fg--accent);
+    background: var(--dimos-desktop--tint--bg--accent);
 }
 .su-robot input {
-    accent-color: var(--primary);
+    accent-color: var(--dimos-desktop--primary--fg--accent);
     margin: 0;
 }
 .su-robot-main {
@@ -1244,9 +1244,9 @@ body.science.dark .nav-focus {
     padding: 8px 10px;
     font-size: 12px;
     line-height: 1.5;
-    color: var(--muted-fg);
-    background: var(--muted);
-    border: 1px solid var(--border);
+    color: var(--dimos-desktop--primary--fg--muted);
+    background: var(--dimos-desktop--compat--muted);
+    border: 1px solid var(--dimos-desktop--line--normal);
     border-radius: var(--box-radius);
 }
 .su-ip {
@@ -1324,7 +1324,7 @@ body.science.dark .nav-focus {
 }
 .help-fix-note {
     font-size: 12px;
-    color: var(--muted-fg);
+    color: var(--dimos-desktop--primary--fg--muted);
 }
 
 /* how a dog was matched, "use this IP", the ARP sweep */
@@ -1343,12 +1343,12 @@ body.science.dark .nav-focus {
 .sweep {
     margin: 6px 0;
     padding: 8px 10px;
-    border: 1px solid color-mix(in srgb, var(--muted-fg) 30%, transparent);
-    border-radius: 8px;
+    border: 1px solid color-mix(in srgb, var(--dimos-desktop--primary--fg--muted) 30%, transparent);
+    border-radius: 8px; /* theme-ok: a small fixed radius; the theme radii (0-10px) would reshape it per theme */
     font-size: 12px;
 }
 .sweep.err {
-    color: var(--danger);
+    color: var(--dimos-desktop--primary--fg--danger);
 }
 .sweep-row {
     display: flex;
@@ -1357,20 +1357,20 @@ body.science.dark .nav-focus {
     gap: 8px;
 }
 .sweep-sub {
-    color: var(--muted-fg);
+    color: var(--dimos-desktop--primary--fg--muted);
     font-size: 11px;
     overflow-wrap: anywhere;
 }
 .sweep-bar {
     height: 4px;
     margin: 6px 0 4px;
-    border-radius: 2px;
-    background: color-mix(in srgb, var(--muted-fg) 20%, transparent);
+    border-radius: 2px; /* theme-ok: a small fixed radius; the theme radii (0-10px) would reshape it per theme */
+    background: color-mix(in srgb, var(--dimos-desktop--primary--fg--muted) 20%, transparent);
     overflow: hidden;
 }
 .sweep-bar > div {
     height: 100%;
-    background: var(--accent, var(--warn));
+    background: var(--dimos-desktop--compat--accent, var(--dimos-desktop--primary--fg--warn));
     transition: width 0.25s;
 }
 
@@ -1383,16 +1383,16 @@ body.science.dark .nav-focus {
 .rec-btn .rec-dot {
     width: 9px;
     height: 9px;
-    border-radius: 50%;
-    background: var(--danger);
+    border-radius: 50%; /* theme-ok: a circle: functional shape, the theme's round radius is 0 in square themes */
+    background: var(--dimos-desktop--primary--fg--danger);
     flex: none;
 }
 .rec-btn.on {
-    color: var(--danger);
-    border-color: var(--danger);
+    color: var(--dimos-desktop--primary--fg--danger);
+    border-color: var(--dimos-desktop--primary--fg--danger);
 }
 .rec-btn.on .rec-dot {
-    border-radius: 2px;
+    border-radius: 2px; /* theme-ok: a small fixed radius; the theme radii (0-10px) would reshape it per theme */
     animation: pulse 1s ease-in-out infinite;
 }
 .pad-chip {
@@ -1411,15 +1411,15 @@ body.science.dark .nav-focus {
     align-items: center;
     justify-content: center;
     padding: 16px;
-    background: color-mix(in srgb, var(--bg) 55%, transparent);
+    background: color-mix(in srgb, var(--dimos-desktop--primary--bg--page) 55%, transparent);
 }
 .rec-dialog {
     width: min(680px, 100%);
     max-height: min(640px, 100%);
     display: flex;
     flex-direction: column;
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-lg);
+    border-radius: var(--dimos-desktop--effect--radius-lg);
+    box-shadow: var(--dimos-desktop--effect--shadow-lg);
     overflow: hidden;
 }
 .rec-head {
@@ -1428,7 +1428,7 @@ body.science.dark .nav-focus {
     flex-wrap: wrap;
     gap: 10px;
     padding: 12px 14px;
-    border-bottom: 1px solid var(--border);
+    border-bottom: 1px solid var(--dimos-desktop--line--normal);
 }
 .rec-head .spacer {
     flex: 1;
@@ -1438,7 +1438,7 @@ body.science.dark .nav-focus {
     font-size: 15px;
 }
 .rec-count {
-    color: var(--muted-fg);
+    color: var(--dimos-desktop--primary--fg--muted);
     font-size: 12px;
 }
 .rec-auto {
@@ -1460,7 +1460,7 @@ body.science.dark .nav-focus {
 .rec-empty {
     padding: 28px 16px;
     text-align: center;
-    color: var(--muted-fg);
+    color: var(--dimos-desktop--primary--fg--muted);
 }
 .rec-row {
     position: relative;
@@ -1472,7 +1472,7 @@ body.science.dark .nav-focus {
     border-radius: var(--box-radius);
 }
 .rec-row:hover {
-    background: var(--accent);
+    background: var(--dimos-desktop--compat--accent);
 }
 .rec-row.live .rec-name::before {
     content: "";
@@ -1480,8 +1480,8 @@ body.science.dark .nav-focus {
     width: 8px;
     height: 8px;
     margin-right: 6px;
-    border-radius: 50%;
-    background: var(--danger);
+    border-radius: 50%; /* theme-ok: a circle: functional shape, the theme's round radius is 0 in square themes */
+    background: var(--dimos-desktop--primary--fg--danger);
     animation: pulse 1s ease-in-out infinite;
 }
 .rec-acts {
@@ -1511,12 +1511,12 @@ body.science.dark .nav-focus {
     gap: 6px;
     margin-top: 2px;
     font-size: 11.5px;
-    color: var(--muted-fg);
+    color: var(--dimos-desktop--primary--fg--muted);
 }
 .rec-err {
     margin-top: 3px;
     font-size: 11.5px;
-    color: var(--danger);
+    color: var(--dimos-desktop--primary--fg--danger);
 }
 .rec-state {
     display: inline-flex;
@@ -1527,7 +1527,7 @@ body.science.dark .nav-focus {
 .rec-state.uploading {
     background: linear-gradient(
         to right,
-        color-mix(in srgb, var(--primary) 30%, transparent) var(--p),
+        color-mix(in srgb, var(--dimos-desktop--primary--fg--accent) 30%, transparent) var(--p),
         transparent var(--p)
     );
     font-variant-numeric: tabular-nums;
@@ -1551,9 +1551,9 @@ body.science.dark .nav-focus {
     gap: 8px;
     padding: 7px 9px;
     border: 0;
-    border-radius: var(--radius-sm);
+    border-radius: var(--dimos-desktop--effect--radius-sm);
     background: none;
-    color: var(--fg);
+    color: var(--dimos-desktop--primary--fg--normal);
     font: inherit;
     font-size: 13px;
     text-align: left;
@@ -1562,14 +1562,14 @@ body.science.dark .nav-focus {
 }
 .rec-menu button:hover:not(:disabled),
 .rec-menu a:hover {
-    background: var(--accent);
+    background: var(--dimos-desktop--compat--accent);
 }
 .rec-menu button:disabled {
     opacity: 0.45;
     cursor: default;
 }
 .rec-menu .danger {
-    color: var(--danger);
+    color: var(--dimos-desktop--primary--fg--danger);
 }
 .rec-confirm {
     flex-basis: 100%;
@@ -1580,7 +1580,7 @@ body.science.dark .nav-focus {
     font-size: 12.5px;
 }
 .rec-more .dim-btn {
-    color: var(--fg);
+    color: var(--dimos-desktop--primary--fg--normal);
 }
 
 /* the Recordings button: floating, bottom right, above Desktop's dock; the d-pad sits above it while driving */
@@ -1592,22 +1592,22 @@ body.science.dark .nav-focus {
     gap: 7px;
     padding: 8px 13px;
     white-space: nowrap;
-    background: var(--card);
-    box-shadow: var(--shadow-lg);
+    background: var(--dimos-desktop--overlay--card);
+    box-shadow: var(--dimos-desktop--effect--shadow-lg);
 }
 .rec-fab-n {
     min-width: 18px;
     padding: 0 5px;
-    border-radius: 999px;
-    background: var(--accent);
-    color: var(--muted-fg);
+    border-radius: 999px; /* theme-ok: a circle: functional shape, the theme's round radius is 0 in square themes */
+    background: var(--dimos-desktop--compat--accent);
+    color: var(--dimos-desktop--primary--fg--muted);
     font-size: 11px;
     line-height: 18px;
     text-align: center;
 }
 .rec-fab.live .rec-fab-n {
-    background: var(--danger);
-    color: var(--primary-fg);
+    background: var(--dimos-desktop--primary--fg--danger);
+    color: var(--dimos-desktop--solid--fg--normal);
 }
 @media (max-width: 600px) {
     .rec-fab {
@@ -1622,23 +1622,23 @@ body.science.dark .nav-focus {
     align-items: center;
     gap: 8px;
     padding: 8px 14px;
-    border-bottom: 1px solid var(--border);
+    border-bottom: 1px solid var(--dimos-desktop--line--normal);
     font-size: 12.5px;
 }
 .rec-account.muted {
-    color: var(--muted-fg);
+    color: var(--dimos-desktop--primary--fg--muted);
 }
 .rec-link {
     border: 0;
     padding: 0;
     background: none;
-    color: var(--primary);
+    color: var(--dimos-desktop--primary--fg--accent);
     font: inherit;
     cursor: pointer;
     text-decoration: underline;
 }
 .rec-login {
-    border-bottom: 1px solid var(--border);
+    border-bottom: 1px solid var(--dimos-desktop--line--normal);
     padding: 8px 14px 12px;
 }
 .rec-login-head {
@@ -1646,15 +1646,15 @@ body.science.dark .nav-focus {
     align-items: flex-start;
     gap: 10px;
     font-size: 12.5px;
-    color: var(--muted-fg);
+    color: var(--dimos-desktop--primary--fg--muted);
     margin-bottom: 8px;
 }
 .rec-login iframe {
     width: 100%;
     height: 260px;
-    border: 1px solid var(--border);
+    border: 1px solid var(--dimos-desktop--line--normal);
     border-radius: var(--box-radius);
-    background: var(--bg);
+    background: var(--dimos-desktop--primary--bg--page);
 }
 @media (max-width: 600px) {
     /* the top bar wraps instead of pushing Disconnect off the screen */
@@ -1669,13 +1669,13 @@ body.science.dark .nav-focus {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    color: var(--primary);
-    background: var(--accent);
+    color: var(--dimos-desktop--primary--fg--accent);
+    background: var(--dimos-desktop--compat--accent);
 }
 .hs-note {
     padding: 6px 12px;
     font-size: 12px;
-    color: var(--muted-fg);
+    color: var(--dimos-desktop--primary--fg--muted);
 }
 .hs-manual .hs-row {
     display: flex;
@@ -1689,8 +1689,8 @@ body.science.dark .nav-focus {
 .hs-dialog {
     width: min(460px, 100%);
     padding: 16px;
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-lg);
+    border-radius: var(--dimos-desktop--effect--radius-lg);
+    box-shadow: var(--dimos-desktop--effect--shadow-lg);
     display: flex;
     flex-direction: column;
     gap: 10px;
@@ -1705,7 +1705,7 @@ body.science.dark .nav-focus {
     flex-direction: column;
     gap: 4px;
     font-size: 12px;
-    color: var(--muted-fg);
+    color: var(--dimos-desktop--primary--fg--muted);
 }
 .hs-actions {
     display: flex;
@@ -1729,11 +1729,11 @@ body.science.dark .nav-focus {
     align-items: center;
     gap: 6px;
     font-size: 12px;
-    color: var(--warn);
+    color: var(--dimos-desktop--primary--fg--warn);
     white-space: nowrap;
 }
 .hs-banner.danger .hs-text {
-    color: var(--danger);
+    color: var(--dimos-desktop--primary--fg--danger);
 }
 .hs-banner .dim-btn {
     gap: 6px;
@@ -1742,13 +1742,13 @@ body.science.dark .nav-focus {
 
 /* Camera overlays must keep their contrast over bright video. */
 .act.dim-btn, .ctl-close.dim-btn, .dbtn.dim-btn {
-    background: rgba(12, 18, 28, 0.88);
-    color: #fff;
-    border: 1px solid rgba(255, 255, 255, 0.45);
-    box-shadow: 0 2px 8px #0005;
+    background: rgba(12, 18, 28, 0.88); /* theme-ok: over live video: a fixed dark backing and white marks so it reads over any camera picture, in every theme */
+    color: #fff; /* theme-ok: over live video: a fixed dark backing and white marks so it reads over any camera picture, in every theme */
+    border: 1px solid rgba(255, 255, 255, 0.45); /* theme-ok: over live video: a fixed dark backing and white marks so it reads over any camera picture, in every theme */
+    box-shadow: 0 2px 8px #0005; /* theme-ok: over live video: a fixed dark backing and white marks so it reads over any camera picture, in every theme */
 }
 .act.dim-btn:hover {
-    background: rgba(35, 45, 60, 0.96);
+    background: rgba(35, 45, 60, 0.96); /* theme-ok: over live video: a fixed dark backing and white marks so it reads over any camera picture, in every theme */
 }
 .go2-record-control {
     position: relative;
@@ -1758,18 +1758,18 @@ body.science.dark .nav-focus {
     display: flex;
 }
 .rec-btn.dim-btn, .rec-more-btn.dim-btn {
-    background: #b91c1c;
-    color: #fff;
-    border-color: #ef4444;
+    background: #b91c1c; /* theme-ok: record red, the same in every theme on purpose (shared with M20 Ctrl) */
+    color: #fff; /* theme-ok: record red, the same in every theme on purpose (shared with M20 Ctrl) */
+    border-color: #ef4444; /* theme-ok: record red, the same in every theme on purpose (shared with M20 Ctrl) */
 }
 .rec-btn.dim-btn:hover, .rec-more-btn.dim-btn:hover {
-    background: #dc2626;
+    background: #dc2626; /* theme-ok: record red, the same in every theme on purpose (shared with M20 Ctrl) */
 }
 .rec-btn .rec-dot {
-    background: white;
+    background: white; /* theme-ok: record red, the same in every theme on purpose (shared with M20 Ctrl) */
 }
 .rec-btn.on {
-    color: white;
+    color: white; /* theme-ok: record red, the same in every theme on purpose (shared with M20 Ctrl) */
 }
 .rec-btn {
     border-top-right-radius: 0;
@@ -1788,10 +1788,10 @@ body.science.dark .nav-focus {
     max-height: 70vh;
     overflow: auto;
     padding: 16px;
-    background: var(--bg, #111827);
-    color: var(--fg, #fff);
+    background: var(--dimos-desktop--primary--bg--page, #111827);
+    color: var(--dimos-desktop--primary--fg--normal, #fff);
     z-index: 50;
-    box-shadow: 0 8px 32px #0008;
+    box-shadow: 0 8px 32px #0008; /* theme-ok: a drop shadow under the record popover; the theme shadows differ per theme */
 }
 .rec-options-head {
     display: flex;
@@ -1823,7 +1823,7 @@ body.science.dark .nav-focus {
     user-select: none;
 }
 .big-check.big-check:hover {
-    background: var(--hover);
+    background: var(--dimos-desktop--state--hover);
 }
 .big-check .box.box,
 body.science.dark .big-check .box.box {
@@ -1945,13 +1945,13 @@ body.science.dark .big-check input:checked + .box.box::after {
 .ctl .ctl-close,
 .ctl .pad-chip,
 .ctl .ctl-pill {
-    background-color: color-mix(in srgb, var(--card) 88%, transparent);
+    background-color: color-mix(in srgb, var(--dimos-desktop--overlay--card) 88%, transparent);
     backdrop-filter: blur(6px);
-    box-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
+    box-shadow: 0 1px 4px rgb(0 0 0 / 0.35); /* theme-ok: a drop shadow lifting the chip off live video, the same in every theme */
 }
 .ctl .act.ok,
 .ctl .act.err {
-    background-color: color-mix(in srgb, var(--card) 92%, transparent);
+    background-color: color-mix(in srgb, var(--dimos-desktop--overlay--card) 92%, transparent);
 }
 /* the on-screen arrows hide behind this (touchscreens hit them by accident); the d-pad sits above it */
 .ctl .dpad {
@@ -1970,14 +1970,14 @@ body.science.dark .big-check input:checked + .box.box::after {
     align-items: center;
     gap: 8px;
     padding: 9px 15px;
-    border-bottom: 1px solid var(--border);
+    border-bottom: 1px solid var(--dimos-desktop--line--normal);
     font-size: 13px;
 }
 .p-session .dot {
     width: 8px;
     height: 8px;
-    border-radius: 50%;
-    background: var(--ok);
+    border-radius: 50%; /* theme-ok: a circle: functional shape, the theme's round radius is 0 in square themes */
+    background: var(--dimos-desktop--primary--fg--ok);
 }
 .p-session .spacer {
     flex: 1;
@@ -1991,21 +1991,21 @@ body.science.dark .big-check input:checked + .box.box::after {
 /* every button over the camera gets a backing: the dark theme's .dim-btn (body.science.dark, more specific than the
    rules above) is transparent, so the classes are repeated here to win */
 .ctl .dim-btn.dim-btn.dim-btn:not(.primary):not(.rec-btn):not(.rec-more-btn) {
-    background-color: color-mix(in srgb, var(--muted-fg) 40%, transparent);
+    background-color: color-mix(in srgb, var(--dimos-desktop--primary--fg--muted) 40%, transparent);
 }
 .ctl .dim-btn.dim-btn.dim-btn:not(.primary):not(.rec-btn):not(.rec-more-btn):hover {
-    background-color: color-mix(in srgb, var(--muted-fg) 60%, transparent);
+    background-color: color-mix(in srgb, var(--dimos-desktop--primary--fg--muted) 60%, transparent);
 }
 .ctl .rec-btn.dim-btn.dim-btn,
 .ctl .rec-more-btn.dim-btn.dim-btn {
-    background-color: #b91c1c;
+    background-color: #b91c1c; /* theme-ok: record red, the same in every theme on purpose (shared with M20 Ctrl) */
 }
 .ctl .rec-btn.dim-btn.dim-btn:hover,
 .ctl .rec-more-btn.dim-btn.dim-btn:hover {
-    background-color: #dc2626;
+    background-color: #dc2626; /* theme-ok: record red, the same in every theme on purpose (shared with M20 Ctrl) */
 }
 .ctl .dim-btn.dim-btn.dim-btn.primary {
-    background-color: color-mix(in srgb, var(--primary) 40%, transparent);
+    background-color: color-mix(in srgb, var(--dimos-desktop--primary--fg--accent) 40%, transparent);
 }
 
 /* the robot's name with its IP under it, on a backing so they read over the video */
@@ -2015,10 +2015,10 @@ body.science.dark .big-check input:checked + .box.box::after {
     gap: 1px;
     padding: 4px 10px;
     border-radius: var(--box-radius);
-    background: color-mix(in srgb, var(--muted-fg) 40%, transparent);
+    background: color-mix(in srgb, var(--dimos-desktop--primary--fg--muted) 40%, transparent);
 }
 .ctl-id .ctl-ip {
-    color: var(--fg);
+    color: var(--dimos-desktop--primary--fg--normal);
     opacity: 0.85;
 }
 /* the dog's and the deck's battery in one box (Control's top bar, the Robots panel's head) */
@@ -2036,7 +2036,7 @@ body.science.dark .big-check input:checked + .box.box::after {
     width: 172px;
     height: auto;
     padding: 3px 8px;
-    font: 400 10.5px/12px var(--hud);
+    font: 400 10.5px/12px var(--dimos-desktop--font--hud);
 }
 .deck-batt .batt {
     display: contents;
@@ -2049,14 +2049,14 @@ body.science.dark .big-check input:checked + .box.box::after {
 }
 /* 25% or less: the icon and its number go red */
 .deck-batt .batt.low {
-    color: #ef4444;
+    color: #ef4444; /* theme-ok: low-battery red on the fixed dark backing over video; a light theme's danger color would lose contrast there */
 }
 .batt-icon .batt-fill {
     fill: currentColor;
 }
 .batt-icon .batt-bolt {
-    fill: #facc15;
-    stroke: #000;
+    fill: #facc15; /* theme-ok: charging bolt: yellow with a black outline reads on any battery fill, in every theme */
+    stroke: #000; /* theme-ok: charging bolt: yellow with a black outline reads on any battery fill, in every theme */
     stroke-width: 0.6;
     stroke-linejoin: round;
 }
@@ -2069,7 +2069,7 @@ body.science.dark .big-check input:checked + .box.box::after {
 /* Recordings and the Robots tab float over the video too: the same backing */
 .rec-fab.rec-fab.dim-btn.dim-btn.dim-btn,
 .reopen.reopen.dim-tab.dim-tab.dim-tab {
-    background-color: color-mix(in srgb, var(--muted-fg) 40%, transparent);
+    background-color: color-mix(in srgb, var(--dimos-desktop--primary--fg--muted) 40%, transparent);
 }
 /* the action buttons are touch targets: a bit bigger than the theme's small button */
 .ctl .cmd-scroll .act.dim-btn,
@@ -2087,11 +2087,11 @@ body.science.dark .big-check input:checked + .box.box::after {
     align-items: center;
     gap: 6px;
     padding: 0 10px;
-    font: 400 11.5px/1 var(--hud);
-    border-radius: var(--radius);
+    font: 400 11.5px/1 var(--dimos-desktop--font--hud);
+    border-radius: var(--dimos-desktop--effect--radius-md);
 }
 .ctl-top .dim-badge.dim-badge {
-    background-color: color-mix(in srgb, var(--muted-fg) 40%, transparent);
+    background-color: color-mix(in srgb, var(--dimos-desktop--primary--fg--muted) 40%, transparent);
 }
 .ctl-top .rec-more-btn.dim-btn.dim-btn.dim-btn {
     padding: 0 8px;
@@ -2117,8 +2117,8 @@ body.science.dark .big-check input:checked + .box.box::after {
     gap: 6px;
     padding: 6px 15px;
     font-size: 11.5px;
-    color: var(--muted-fg);
-    border-bottom: 1px solid var(--border);
+    color: var(--dimos-desktop--primary--fg--muted);
+    border-bottom: 1px solid var(--dimos-desktop--line--normal);
 }
 /* the recording format switch (db / mcap): above the speed readout, as small and see-through */
 .format-toggle {
@@ -2128,10 +2128,10 @@ body.science.dark .big-check input:checked + .box.box::after {
     z-index: 4;
     font-size: 10px;
     padding: 2px 6px;
-    border-radius: 4px;
-    border: 1px solid color-mix(in srgb, var(--fg) 25%, transparent);
-    background: color-mix(in srgb, var(--card) 60%, transparent);
-    color: var(--fg);
+    border-radius: 4px; /* theme-ok: a small fixed radius; the theme radii (0-10px) would reshape it per theme */
+    border: 1px solid color-mix(in srgb, var(--dimos-desktop--primary--fg--normal) 25%, transparent);
+    background: color-mix(in srgb, var(--dimos-desktop--overlay--card) 60%, transparent);
+    color: var(--dimos-desktop--primary--fg--normal);
     opacity: 0.4;
     cursor: pointer;
 }
@@ -2151,8 +2151,8 @@ body.science.dark .big-check input:checked + .box.box::after {
     gap: 6px;
 }
 .ctl .cmd-bar .light-btn.on {
-    color: #fde047;
-    border-color: color-mix(in srgb, #fde047 60%, transparent);
+    color: #fde047; /* theme-ok: light-on yellow on a button over live video, the same in every theme */
+    border-color: color-mix(in srgb, #fde047 60%, transparent); /* theme-ok: light-on yellow on a button over live video, the same in every theme */
 }
 
 /* the overheat warning: over everything (driving is off) until acknowledged */
@@ -2163,18 +2163,18 @@ body.science.dark .big-check input:checked + .box.box::after {
     display: grid;
     place-items: center;
     padding: 16px;
-    background: rgba(120, 0, 0, 0.45);
+    background: rgba(120, 0, 0, 0.45); /* theme-ok: overheat alarm: a red scrim over everything, the same in every theme on purpose */
 }
 .overheat {
     width: min(520px, 100%);
-    border: 2px solid #e5484d;
+    border: 2px solid #e5484d; /* theme-ok: overheat alarm red, the same in every theme on purpose */
 }
 /* body …: outranks the dark theme's small-caps modal header */
 body .overheat-back .overheat.dim-modal > header {
     gap: 10px;
     justify-content: flex-start;
-    color: #e5484d;
-    font: 600 22px var(--display);
+    color: #e5484d; /* theme-ok: overheat alarm red, the same in every theme on purpose */
+    font: 600 22px var(--dimos-desktop--font--display);
     letter-spacing: normal;
     text-transform: none;
 }
@@ -2191,27 +2191,27 @@ body .overheat-back .overheat.dim-modal > header {
     transform-origin: bottom center;
     transition: scale 0.4s;
     padding: 4px 12px;
-    border-radius: var(--radius-sm, 6px);
+    border-radius: var(--dimos-desktop--effect--radius-sm, 6px);
     border: 1px solid currentColor;
-    background: rgba(0, 0, 0, 0.6);
+    background: rgba(0, 0, 0, 0.6); /* theme-ok: over live video: a fixed dark backing and white marks so it reads over any camera picture, in every theme */
     font-size: 14px;
     font-weight: 600;
 }
 .motor-heat.blue {
-    color: #4ea8ff;
+    color: #4ea8ff; /* theme-ok: motor heat levels: fixed blue/yellow/red over a dark backing on live video, the same in every theme */
 }
 .motor-heat.yellow {
-    color: #f5c518;
+    color: #f5c518; /* theme-ok: motor heat levels: fixed blue/yellow/red over a dark backing on live video, the same in every theme */
 }
 .motor-heat.red {
-    color: #ff4d4f;
+    color: #ff4d4f; /* theme-ok: motor heat levels: fixed blue/yellow/red over a dark backing on live video, the same in every theme */
 }
 .motor-heat.pulse {
     animation: motor-heat-pulse 1s ease-in-out infinite;
 }
 @keyframes motor-heat-pulse {
     50% {
-        background: color-mix(in srgb, currentColor 35%, rgba(0, 0, 0, 0.6));
+        background: color-mix(in srgb, currentColor 35%, rgba(0, 0, 0, 0.6)); /* theme-ok: over live video: a fixed dark backing and white marks so it reads over any camera picture, in every theme */
     }
 }
 
@@ -2238,7 +2238,7 @@ body .overheat-back .overheat.dim-modal > header {
     flex: none;
     width: var(--stick-size);
     height: var(--stick-size);
-    border-radius: 50%;
+    border-radius: 50%; /* theme-ok: a circle: functional shape, the theme's round radius is 0 in square themes */
     touch-action: none;
     user-select: none;
     -webkit-user-select: none;
@@ -2249,9 +2249,9 @@ body .overheat-back .overheat.dim-modal > header {
 .stick-ring {
     position: absolute;
     inset: 0;
-    border-radius: 50%;
-    border: 1.5px solid rgba(255, 255, 255, 0.45);
-    background: rgba(12, 18, 28, 0.55);
+    border-radius: 50%; /* theme-ok: a circle: functional shape, the theme's round radius is 0 in square themes */
+    border: 1.5px solid rgba(255, 255, 255, 0.45); /* theme-ok: over live video: a fixed dark backing and white marks so it reads over any camera picture, in every theme */
+    background: rgba(12, 18, 28, 0.55); /* theme-ok: over live video: a fixed dark backing and white marks so it reads over any camera picture, in every theme */
 }
 /* TURN only goes side to side: a track across the ring */
 .stick-ring.x-only::after {
@@ -2261,7 +2261,7 @@ body .overheat-back .overheat.dim-modal > header {
     right: 14%;
     top: calc(50% - 1px);
     height: 2px;
-    background: rgba(255, 255, 255, 0.25);
+    background: rgba(255, 255, 255, 0.25); /* theme-ok: over live video: a fixed dark backing and white marks so it reads over any camera picture, in every theme */
 }
 .stick-knob {
     position: absolute;
@@ -2269,14 +2269,14 @@ body .overheat-back .overheat.dim-modal > header {
     top: calc(50% - 26px);
     width: 52px;
     height: 52px;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.28);
-    border: 1.5px solid rgba(255, 255, 255, 0.7);
+    border-radius: 50%; /* theme-ok: a circle: functional shape, the theme's round radius is 0 in square themes */
+    background: rgba(255, 255, 255, 0.28); /* theme-ok: over live video: a fixed dark backing and white marks so it reads over any camera picture, in every theme */
+    border: 1.5px solid rgba(255, 255, 255, 0.7); /* theme-ok: over live video: a fixed dark backing and white marks so it reads over any camera picture, in every theme */
     pointer-events: none;
 }
 .stick.held .stick-knob {
-    background: color-mix(in srgb, var(--primary) 70%, transparent);
-    border-color: var(--primary);
+    background: color-mix(in srgb, var(--dimos-desktop--primary--fg--accent) 70%, transparent);
+    border-color: var(--dimos-desktop--primary--fg--accent);
 }
 .stick-label {
     position: absolute;
@@ -2284,9 +2284,9 @@ body .overheat-back .overheat.dim-modal > header {
     right: 0;
     top: 8px;
     text-align: center;
-    font: 400 10px/1 var(--hud);
+    font: 400 10px/1 var(--dimos-desktop--font--hud);
     letter-spacing: 0.12em;
-    color: rgba(255, 255, 255, 0.7);
+    color: rgba(255, 255, 255, 0.7); /* theme-ok: over live video: a fixed dark backing and white marks so it reads over any camera picture, in every theme */
     pointer-events: none;
 }
 /* FAST: above TURN over the video; between the sticks on a portrait phone */
@@ -2298,8 +2298,8 @@ body .overheat-back .overheat.dim-modal > header {
     justify-content: center;
 }
 .ctl .sticks .stick-fast.on.dim-btn.dim-btn.dim-btn {
-    color: #fde047;
-    border-color: color-mix(in srgb, #fde047 60%, transparent);
+    color: #fde047; /* theme-ok: fast-on yellow on a button over live video, the same in every theme */
+    border-color: color-mix(in srgb, #fde047 60%, transparent); /* theme-ok: fast-on yellow on a button over live video, the same in every theme */
 }
 
 /* ── phones (portrait): the Robots panel is a full-screen sheet, and driving stacks the top bar, the camera, the
@@ -2478,7 +2478,7 @@ body .overheat-back .overheat.dim-modal > header {
     z-index: 50;
     display: grid;
     place-items: center;
-    background: color-mix(in srgb, var(--bg) 55%, transparent);
+    background: color-mix(in srgb, var(--dimos-desktop--primary--bg--page) 55%, transparent);
     padding: 16px;
 }
 .g2g {
@@ -2493,15 +2493,15 @@ body .overheat-back .overheat.dim-modal > header {
     margin: 0;
 }
 .g2g a {
-    color: var(--primary);
+    color: var(--dimos-desktop--primary--fg--accent);
 }
 .g2g-code {
     image-rendering: pixelated;
-    background: #fff;
+    background: #fff; /* theme-ok: QR quiet zone: white for the camera to read the timing code */
 }
 .g2g-note, .g2g-status {
     font-size: 11px;
-    color: var(--muted-fg);
+    color: var(--dimos-desktop--primary--fg--muted);
 }
 .g2g-stats {
     white-space: pre;
@@ -2514,7 +2514,7 @@ body .overheat-back .overheat.dim-modal > header {
 }
 .g2g-unreadable {
     font-size: 12px;
-    color: var(--warn);
+    color: var(--dimos-desktop--primary--fg--warn);
 }
 
 /* the recordings' disk is nearly full and nothing uploaded is left to delete (App.tsx StorageWarning) */
@@ -2528,8 +2528,8 @@ body .overheat-back .overheat.dim-modal > header {
     align-items: center;
     gap: 10px;
     padding: 10px 16px;
-    background: #b4232a;
-    color: #fff;
+    background: #b4232a; /* theme-ok: disk-full alarm banner: solid red with white text, the same in every theme on purpose */
+    color: #fff; /* theme-ok: disk-full alarm banner: solid red with white text, the same in every theme on purpose */
     font-size: 16px;
     line-height: 1.35;
 }
