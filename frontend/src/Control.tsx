@@ -297,14 +297,7 @@ function useCamera(
 
 /** The page has the user's focus: this document, or Desktop's shell around it (a Steam Deck user never clicks in). */
 function pageHasFocus(): boolean {
-    if (document.hasFocus()) {
-        return true
-    }
-    try {
-        return globalThis.top !== globalThis.self && !!globalThis.top?.document.hasFocus()
-    } catch {
-        return false
-    }
+    return document.hasFocus() || document.documentElement.hasAttribute("data-dimos-shell-focused")
 }
 
 /** the pad is read at 60 Hz; a Joy sample goes to the recording on every change */

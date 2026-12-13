@@ -278,17 +278,23 @@ function Row({ rec, onError, ctx }: { rec: Recording; onError: (text: string) =>
 type Account = { loggedIn: boolean; email: string | null; available: boolean; error?: string | null }
 type Ctx = { account: Account | null; signIn: () => void }
 
-/** Desktop's own sign-in page in a frame (GET /gateways/dimos/cloud/login/page, the same one Recordings uses): it shows a code,
- * opens the console in a new tab to approve it, and tells this page when it's done. */
+/** Desktop's own sign-in page in a frame (GET /gateways/dimos/cloud/login/page, the same one Recordings uses): it shows a code
+ * and opens the console in a new tab to approve it. The dimos gateway's cloud-login bus event (heard here on Desktop's
+ * GET ui/events, which carries it as {type: "dimos", event}) says the sign-in changed; GET api/cloud says how. */
 function LoginPanel({ onDone, onClose }: { onDone: () => void; onClose: () => void }) {
     useEffect(() => {
-        const onMessage = (event: MessageEvent) => {
-            if (event.data?.type === "dimos-cloud-login" && ["approved", "loggedIn"].includes(event.data.state)) {
-                onDone()
+        const events = new EventSource(new URL("../../gateways/desktop/ui/events", location.href).href)
+        events.addEventListener("message", (message: MessageEvent) => {
+            try {
+                const data = JSON.parse(String(message.data))
+                if (data?.type === "dimos" && data.event?.type === "cloud-login") {
+                    call<Account>("GET", "api/cloud?fresh=true").then((account) => account.loggedIn && onDone(), () => {})
+                }
+            } catch {
+                // not one of Desktop's
             }
-        }
-        addEventListener("message", onMessage)
-        return () => removeEventListener("message", onMessage)
+        })
+        return () => events.close()
     }, [onDone])
     const src = new URL("../../gateways/dimos/cloud/login/page?theme=dark", location.href).href
     return (
