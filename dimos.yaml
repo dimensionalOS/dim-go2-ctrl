@@ -1,42 +1,8 @@
 title: Go2 Ctrl
 version: "0.8.0"
-spec-version: v1.10
+spec-version: v1.9
 theme: 2
 uses:
-    "@css":
-        - --dim-inset-bottom
-        - --dim-inset-left
-        - --dim-inset-right
-        - --dim-inset-top
-        - --dimos-desktop--compat--accent
-        - --dimos-desktop--compat--muted
-        - --dimos-desktop--effect--radius-lg
-        - --dimos-desktop--effect--radius-md
-        - --dimos-desktop--effect--radius-round
-        - --dimos-desktop--effect--radius-sm
-        - --dimos-desktop--effect--shadow-lg
-        - --dimos-desktop--effect--shadow-xs
-        - --dimos-desktop--font--body
-        - --dimos-desktop--font--display
-        - --dimos-desktop--font--hud
-        - --dimos-desktop--font--mono
-        - --dimos-desktop--icon--primary
-        - --dimos-desktop--icon--secondary
-        - --dimos-desktop--line--focus
-        - --dimos-desktop--line--normal
-        - --dimos-desktop--mode--dark
-        - --dimos-desktop--overlay--card
-        - --dimos-desktop--primary--bg--page
-        - --dimos-desktop--primary--fg--accent
-        - --dimos-desktop--primary--fg--danger
-        - --dimos-desktop--primary--fg--muted
-        - --dimos-desktop--primary--fg--normal
-        - --dimos-desktop--primary--fg--ok
-        - --dimos-desktop--primary--fg--warn
-        - --dimos-desktop--solid--fg--normal
-        - --dimos-desktop--state--hover
-        - --dimos-desktop--state--ring
-        - --dimos-desktop--tint--bg--accent
     "@dimos-gateway":
         - GET /history/recordings # where recordings go (its "path"); DIMOS_APP's recordingsDir is the offline fallback
         - GET /cloud/uploads
