@@ -68,7 +68,44 @@ pub fn row_count(connection: &Connection) -> rusqlite::Result<u64> {
     let names: Vec<String> = connection.prepare("SELECT name FROM _streams")?.query_map([], |row| row.get(0))?.collect::<Result<_, _>>()?;
     let mut count = 0u64;
     for name in names {
-        count += connection.query_row(&format!(r#"SELECT count(*) FROM "{name}""#), [], |row| row.get::<_, i64>(0))? as u64;
+        count += connection.query_row(&format!("SELECT count(*) FROM {}", quote(&name)), [], |row| row.get::<_, i64>(0))? as u64;
     }
     Ok(count)
+}
+
+/// `name` as an SQL identifier: double-quoted with any `"` inside doubled, so a stream name from a file can't end the quote.
+fn quote(name: &str) -> String {
+    format!("\"{}\"", name.replace('"', "\"\""))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// stream names come from the file's `_streams`, so hostile ones must count their own table and run nothing else
+    #[test]
+    fn hostile_stream_names_count_their_own_tables() {
+        let path = std::env::temp_dir().join(format!("go2_db_hostile_{}.db", std::process::id()));
+        let _ = std::fs::remove_file(&path);
+        let connection = Connection::open(&path).unwrap();
+        connection
+            .execute_batch(
+                "CREATE TABLE _streams (name TEXT PRIMARY KEY, config TEXT NOT NULL); \
+                 CREATE TABLE victim (x INTEGER); INSERT INTO victim VALUES (1);",
+            )
+            .unwrap();
+        let hostile = [r#"a" UNION SELECT 100 --"#, r#"b"; DROP TABLE victim; --"#, "c' OR 1=1 --", "d; DELETE FROM victim", "e f/g"];
+        for (index, name) in hostile.iter().enumerate() {
+            connection.execute("INSERT INTO _streams (name, config) VALUES (?1, '{}')", [name]).unwrap();
+            connection.execute_batch(&format!("CREATE TABLE {} (id INTEGER PRIMARY KEY, ts REAL)", quote(name))).unwrap();
+            for row in 0..=index {
+                connection.execute(&format!("INSERT INTO {} (ts) VALUES (?1)", quote(name)), [row as f64]).unwrap();
+            }
+        }
+        assert_eq!(row_count(&connection).unwrap(), 1 + 2 + 3 + 4 + 5);
+        let victim: i64 = connection.query_row("SELECT count(*) FROM victim", [], |row| row.get(0)).unwrap();
+        drop(connection);
+        std::fs::remove_file(&path).unwrap();
+        assert_eq!(victim, 1);
+    }
 }
