@@ -68,19 +68,28 @@ pub fn row_count(connection: &Connection) -> rusqlite::Result<u64> {
     let names: Vec<String> = connection.prepare("SELECT name FROM _streams")?.query_map([], |row| row.get(0))?.collect::<Result<_, _>>()?;
     let mut count = 0u64;
     for name in names {
-        count += connection.query_row(&format!("SELECT count(*) FROM {}", quote(&name)), [], |row| row.get::<_, i64>(0))? as u64;
+        count += connection.query_row(&format!("SELECT count(*) FROM {}", quote(&name)?), [], |row| row.get::<_, i64>(0))? as u64;
     }
     Ok(count)
 }
 
-/// `name` as an SQL identifier: double-quoted with any `"` inside doubled, so a stream name from a file can't end the quote.
-fn quote(name: &str) -> String {
-    format!("\"{}\"", name.replace('"', "\"\""))
+/// `name` as an SQL identifier: double-quoted with any `"` inside doubled, so a stream name from a file can't end the quote; a NUL can't be quoted.
+fn quote(name: &str) -> rusqlite::Result<String> {
+    if name.contains('\0') {
+        return Err(rusqlite::Error::ToSqlConversionFailure(format!("table name {name:?} contains a NUL byte").into()));
+    }
+    Ok(format!("\"{}\"", name.replace('"', "\"\"")))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_name_with_a_nul_byte_is_refused_not_quoted() {
+        assert_eq!(quote("foo\0bar").unwrap_err().to_string(), r#"table name "foo\0bar" contains a NUL byte"#);
+        assert_eq!(quote(r#"a"b"#).unwrap(), r#""a""b""#);
+    }
 
     /// stream names come from the file's `_streams`, so hostile ones must count their own table and run nothing else
     #[test]
@@ -97,9 +106,9 @@ mod tests {
         let hostile = [r#"a" UNION SELECT 100 --"#, r#"b"; DROP TABLE victim; --"#, "c' OR 1=1 --", "d; DELETE FROM victim", "e f/g"];
         for (index, name) in hostile.iter().enumerate() {
             connection.execute("INSERT INTO _streams (name, config) VALUES (?1, '{}')", [name]).unwrap();
-            connection.execute_batch(&format!("CREATE TABLE {} (id INTEGER PRIMARY KEY, ts REAL)", quote(name))).unwrap();
+            connection.execute_batch(&format!("CREATE TABLE {} (id INTEGER PRIMARY KEY, ts REAL)", quote(name).unwrap())).unwrap();
             for row in 0..=index {
-                connection.execute(&format!("INSERT INTO {} (ts) VALUES (?1)", quote(name)), [row as f64]).unwrap();
+                connection.execute(&format!("INSERT INTO {} (ts) VALUES (?1)", quote(name).unwrap()), [row as f64]).unwrap();
             }
         }
         assert_eq!(row_count(&connection).unwrap(), 1 + 2 + 3 + 4 + 5);
