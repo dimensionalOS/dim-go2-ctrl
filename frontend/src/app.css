@@ -136,7 +136,6 @@ body.science:not(.dark) .ctl-top {
     align-items: center;
     justify-content: center;
     gap: 10px;
-    color: var(--dimos-desktop--primary--fg--muted);
     font-size: 13px;
     text-align: center;
     padding: 24px;
@@ -148,18 +147,18 @@ body.science:not(.dark) .ctl-top {
     font-size: 40px;
     opacity: 0.5;
 }
-/* the speed readout: tucked in the bottom-left corner, see-through until a command moves the dog */
+/* Keep idle speed readable over the frame, with stronger contrast while moving. */
 .vel {
     position: absolute;
     left: 4px;
     bottom: 4px; /* near the very bottom, under Desktop's inset */
     font-size: 10px;
     padding: 2px 6px;
-    opacity: 0.4;
+    opacity: 0.75;
     pointer-events: none;
 }
 .vel.on {
-    opacity: 0.75;
+    opacity: 1;
 }
 
 /* commands: horizontally-scrollable bar centered along the bottom of the camera */
@@ -1740,15 +1739,19 @@ body.science.dark .nav-focus {
     white-space: nowrap;
 }
 
-/* Camera overlays must keep their contrast over bright video. */
-.act.dim-btn, .ctl-close.dim-btn, .dbtn.dim-btn {
-    background: rgba(12, 18, 28, 0.88); /* theme-ok: over live video: a fixed dark backing and white marks so it reads over any camera picture, in every theme */
+/* Keep white controls and yellow indicators on dark video backings, even on hover. */
+.ctl .dim-btn:is(.act, .ctl-close, .dbtn, .stick-fast):not(.primary):enabled {
+    background-color: rgba(12, 18, 28, 0.88); /* theme-ok: over live video: a fixed dark backing and white marks so it reads over any camera picture, in every theme */
+}
+.ctl .dim-btn:is(.act, .ctl-close, .dbtn, .stick-fast):not(.primary):enabled:hover {
+    background-color: rgba(35, 45, 60, 0.96); /* theme-ok: over live video: a fixed dark backing and white marks so it reads over any camera picture, in every theme */
+}
+.cam-ph, .stick-fast.dim-btn, .act.dim-btn, .ctl-close.dim-btn, .dbtn.dim-btn {
     color: #fff; /* theme-ok: over live video: a fixed dark backing and white marks so it reads over any camera picture, in every theme */
+}
+.act.dim-btn, .ctl-close.dim-btn, .dbtn.dim-btn {
     border: 1px solid rgba(255, 255, 255, 0.45); /* theme-ok: over live video: a fixed dark backing and white marks so it reads over any camera picture, in every theme */
     box-shadow: 0 2px 8px #0005; /* theme-ok: over live video: a fixed dark backing and white marks so it reads over any camera picture, in every theme */
-}
-.act.dim-btn:hover {
-    background: rgba(35, 45, 60, 0.96); /* theme-ok: over live video: a fixed dark backing and white marks so it reads over any camera picture, in every theme */
 }
 .go2-record-control {
     position: relative;
@@ -1938,20 +1941,15 @@ body.science.dark .big-check input:checked + .box.box::after {
     height: 100%;
     object-fit: contain;
 }
-/* controls over the camera: a solid backing, so their labels stay readable over a bright frame (a white wall) */
+/* Lift the controls off the camera frame. */
 .ctl .act,
 .ctl .dbtn,
 .ctl .rec-btn,
 .ctl .ctl-close,
 .ctl .pad-chip,
 .ctl .ctl-pill {
-    background-color: color-mix(in srgb, var(--dimos-desktop--overlay--card) 88%, transparent);
     backdrop-filter: blur(6px);
     box-shadow: 0 1px 4px rgb(0 0 0 / 0.35); /* theme-ok: a drop shadow lifting the chip off live video, the same in every theme */
-}
-.ctl .act.ok,
-.ctl .act.err {
-    background-color: color-mix(in srgb, var(--dimos-desktop--overlay--card) 92%, transparent);
 }
 /* the on-screen arrows hide behind this (touchscreens hit them by accident); the d-pad sits above it */
 .ctl .dpad {
@@ -1988,12 +1986,11 @@ body.science.dark .big-check input:checked + .box.box::after {
     max-width: calc(100vw - var(--panel-w) - 56px);
 }
 
-/* every button over the camera gets a backing: the dark theme's .dim-btn (body.science.dark, more specific than the
-   rules above) is transparent, so the classes are repeated here to win */
-.ctl .dim-btn.dim-btn.dim-btn:not(.primary):not(.rec-btn):not(.rec-more-btn) {
+/* Only buttons inside a panel, dialog or alert already have a surface beneath their tint. */
+.ctl :is(.dim-panel, .dim-modal, .dim-alert) .dim-btn:not(.primary) {
     background-color: color-mix(in srgb, var(--dimos-desktop--primary--fg--muted) 40%, transparent);
 }
-.ctl .dim-btn.dim-btn.dim-btn:not(.primary):not(.rec-btn):not(.rec-more-btn):hover {
+.ctl :is(.dim-panel, .dim-modal, .dim-alert) .dim-btn:not(.primary):hover {
     background-color: color-mix(in srgb, var(--dimos-desktop--primary--fg--muted) 60%, transparent);
 }
 .ctl .rec-btn.dim-btn.dim-btn,
@@ -2004,8 +2001,12 @@ body.science.dark .big-check input:checked + .box.box::after {
 .ctl .rec-more-btn.dim-btn.dim-btn:hover {
     background-color: #dc2626; /* theme-ok: record red, the same in every theme on purpose (shared with M20 Ctrl) */
 }
-.ctl .dim-btn.dim-btn.dim-btn.primary {
+.ctl .dim-modal .dim-btn.dim-btn.primary {
     background-color: color-mix(in srgb, var(--dimos-desktop--primary--fg--accent) 40%, transparent);
+}
+/* The light theme already fills primary commands. The dark theme uses accent text on a tint. */
+body.science.dark .ctl .act.dim-btn.primary {
+    background-color: color-mix(in srgb, var(--dimos-desktop--primary--fg--accent) 13%, var(--dimos-desktop--primary--bg--panel));
 }
 
 /* the robot's name with its IP under it, on a backing so they read over the video */
@@ -2015,7 +2016,7 @@ body.science.dark .big-check input:checked + .box.box::after {
     gap: 1px;
     padding: 4px 10px;
     border-radius: var(--box-radius);
-    background: color-mix(in srgb, var(--dimos-desktop--primary--fg--muted) 40%, transparent);
+    background: var(--dimos-desktop--primary--bg--panel);
 }
 .ctl-id .ctl-ip {
     color: var(--dimos-desktop--primary--fg--normal);
@@ -2066,10 +2067,19 @@ body.science.dark .big-check input:checked + .box.box::after {
     transform: none;
     max-width: none;
 }
-/* Recordings and the Robots tab float over the video too: the same backing */
+/* Recordings and Robots outside the camera keep the page tint. */
 .rec-fab.rec-fab.dim-btn.dim-btn.dim-btn,
 .reopen.reopen.dim-tab.dim-tab.dim-tab {
     background-color: color-mix(in srgb, var(--dimos-desktop--primary--fg--muted) 40%, transparent);
+}
+/* Pair themed text with its own surface, including the corner buttons passed in by App. */
+.ctl .cam-wrap :is(.rec-fab.dim-btn, .controls-toggle.dim-btn, .reopen.dim-tab):enabled,
+.ctl :is(.ctl-top-side, .hs-banner) > .dim-btn:not(.ctl-close):enabled {
+    background-color: var(--dimos-desktop--primary--bg--panel);
+}
+.ctl .cam-wrap :is(.rec-fab.dim-btn, .controls-toggle.dim-btn, .reopen.dim-tab):enabled:hover,
+.ctl :is(.ctl-top-side, .hs-banner) > .dim-btn:not(.ctl-close):enabled:hover {
+    background-color: color-mix(in srgb, var(--dimos-desktop--primary--fg--normal) 6%, var(--dimos-desktop--primary--bg--panel));
 }
 /* the action buttons are touch targets: a bit bigger than the theme's small button */
 .ctl .cmd-scroll .act.dim-btn,
@@ -2078,7 +2088,7 @@ body.science.dark .big-check input:checked + .box.box::after {
     padding: 8px 14px;
     min-height: 34px;
 }
-/* the top bar's chips and buttons are one row of equal boxes: same height, type and gray backing (Record keeps red) */
+/* the top bar's chips and buttons are one row of equal boxes */
 .ctl-top .dim-badge.dim-badge,
 .ctl-top .dim-btn.dim-btn.dim-btn {
     box-sizing: border-box;
@@ -2090,8 +2100,14 @@ body.science.dark .big-check input:checked + .box.box::after {
     font: 400 11.5px/1 var(--dimos-desktop--font--hud);
     border-radius: var(--dimos-desktop--effect--radius-md);
 }
-.ctl-top .dim-badge.dim-badge {
-    background-color: color-mix(in srgb, var(--dimos-desktop--primary--fg--muted) 40%, transparent);
+.ctl-top .dim-badge.dim-badge,
+.ctl-top .hs-text,
+.ctl .mode-badge,
+.ctl .vel {
+    background-color: var(--dimos-desktop--primary--bg--panel);
+}
+.ctl-top .deck-batt {
+    color: var(--dimos-desktop--primary--fg--normal);
 }
 .ctl-top .rec-more-btn.dim-btn.dim-btn.dim-btn {
     padding: 0 8px;
@@ -2130,9 +2146,9 @@ body.science.dark .big-check input:checked + .box.box::after {
     padding: 2px 6px;
     border-radius: 4px; /* theme-ok: a small fixed radius; the theme radii (0-10px) would reshape it per theme */
     border: 1px solid color-mix(in srgb, var(--dimos-desktop--primary--fg--normal) 25%, transparent);
-    background: color-mix(in srgb, var(--dimos-desktop--overlay--card) 60%, transparent);
+    background: var(--dimos-desktop--primary--bg--panel);
     color: var(--dimos-desktop--primary--fg--normal);
-    opacity: 0.4;
+    opacity: 0.75;
     cursor: pointer;
 }
 .format-toggle:hover,
