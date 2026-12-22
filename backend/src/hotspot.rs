@@ -109,6 +109,10 @@ pub trait Switcher: Send + Sync {
     /// the SSID this computer is on, None when it can't tell
     async fn current(&self) -> Option<String>;
     async fn join(&self, ssid: &str, password: Option<&str>) -> Result<(), String>;
+    /// join with the password this computer itself saved for it (its Wi-Fi menu's); Ok(false): it has none
+    async fn join_known(&self, _ssid: &str) -> Result<bool, String> {
+        Ok(false)
+    }
     /// rejoin a network this computer knows (saved password)
     async fn rejoin(&self, ssid: &str) -> Result<(), String>;
     /// whether this computer has an address on the dog's hotspot (192.168.12.x)
@@ -184,12 +188,16 @@ impl Switcher for Nmcli {
                 run("nmcli", &["connection", "modify", "id", &profile, "wifi-sec.key-mgmt", "wpa-psk", "wifi-sec.psk", password]).await?;
                 lowest_priority(&profile).await;
             }
-            run("nmcli", &["connection", "up", "id", &profile]).await.map(|_| ())
+            run("nmcli", &["--wait", JOIN_WAIT, "connection", "up", "id", &profile]).await.map(|_| ())
         } else {
             run("nmcli", &["dev", "wifi", "connect", ssid]).await?;
             lowest_priority(ssid).await;
             Ok(())
         }
+    }
+    async fn join_known(&self, ssid: &str) -> Result<bool, String> {
+        let Some(profile) = nmcli_own_profile(ssid).await else { return Ok(false) };
+        run("nmcli", &["--wait", JOIN_WAIT, "connection", "up", "id", &profile]).await.map(|_| true)
     }
     async fn rejoin(&self, ssid: &str) -> Result<(), String> {
         match run("nmcli", &["connection", "up", "id", ssid]).await {
@@ -215,6 +223,23 @@ impl Switcher for Nmcli {
 /// a dog's hotspot profile's autoconnect priority: below every ordinary network (0), so it rejoins on its own only
 /// where no known Wi-Fi is in range (a dog's hotspot has no internet: winning at boot hangs Steam at "Logging In...")
 const DOG_PRIORITY: &str = "-10";
+/// seconds nmcli waits for a join before giving up (inside LINK_TIMEOUT, so the page hears why)
+const JOIN_WAIT: &str = "20";
+
+/// a Wi-Fi profile for `ssid` this computer made itself (SteamOS's Wi-Fi menu), not this app's "dimOS Go2 <ssid>"
+async fn nmcli_own_profile(ssid: &str) -> Option<String> {
+    let text = run("nmcli", &["-t", "-f", "NAME,TYPE", "connection", "show"]).await.ok()?;
+    for name in text.lines().filter_map(|l| l.strip_suffix(":802-11-wireless")).map(|n| n.replace("\\:", ":")) {
+        if name.starts_with("dimOS Go2 ") {
+            continue;
+        }
+        let profile_ssid = run("nmcli", &["-g", "802-11-wireless.ssid", "connection", "show", "id", &name]).await.unwrap_or_default();
+        if profile_ssid.trim() == ssid {
+            return Some(name);
+        }
+    }
+    None
+}
 
 async fn lowest_priority(profile: &str) {
     let _ = run("nmcli", &["connection", "modify", "id", profile, "connection.autoconnect", "yes", "connection.autoconnect-priority", DOG_PRIORITY])
@@ -258,6 +283,14 @@ impl Switcher for MacOs {
             return Err(out.trim().to_string());
         }
         Ok(())
+    }
+    async fn join_known(&self, ssid: &str) -> Result<bool, String> {
+        let device = mac_wifi_device().await;
+        let preferred = run("networksetup", &["-listpreferredwirelessnetworks", &device]).await.unwrap_or_default();
+        if !preferred.lines().skip(1).any(|l| l.trim() == ssid) {
+            return Ok(false);
+        }
+        self.join(ssid, None).await.map(|_| true)
     }
     async fn rejoin(&self, ssid: &str) -> Result<(), String> {
         self.join(ssid, None).await
@@ -339,6 +372,9 @@ async fn mac_wifi_device() -> String {
     "en0".to_string()
 }
 
+/// the mock's hotspot saved in the OS's Wi-Fi menu, with a password that isn't Unitree's default
+const MOCK_KNOWN: &str = "Go2_MOCK1";
+
 /// For tests and GO2_DASH_MOCK: a pretend Wi-Fi with two Go2 hotspots; records every switch, touches nothing.
 #[derive(Default)]
 pub struct MockSwitcher {
@@ -366,11 +402,21 @@ impl Switcher for MockSwitcher {
     }
     async fn join(&self, ssid: &str, password: Option<&str>) -> Result<(), String> {
         self.log.lock().unwrap().push(format!("join {ssid} {}", if password.is_some() { "(password)" } else { "(no password)" }));
-        if looks_like_go2(ssid) && password.is_none_or(|p| p.len() < 8) {
+        if looks_like_go2(ssid) && (password.is_none_or(|p| p.len() < 8) || (ssid == MOCK_KNOWN && password == Some(DEFAULT_PASSWORD))) {
+            // NetworkManager leaves the old network before the dog turns the password down
+            *self.current.lock().unwrap() = None;
             return Err("Secrets were required, but not provided (mock)".into());
         }
         *self.current.lock().unwrap() = Some(ssid.into());
         Ok(())
+    }
+    async fn join_known(&self, ssid: &str) -> Result<bool, String> {
+        if ssid != MOCK_KNOWN {
+            return Ok(false);
+        }
+        self.log.lock().unwrap().push(format!("join_known {ssid}"));
+        *self.current.lock().unwrap() = Some(ssid.into());
+        Ok(true)
     }
     async fn rejoin(&self, ssid: &str) -> Result<(), String> {
         self.log.lock().unwrap().push(format!("rejoin {ssid}"));
@@ -478,6 +524,7 @@ impl App {
             return Err(HttpError::conflict("already switching Wi-Fi"));
         }
         let mut saved = self.hotspot_passwords();
+        let typed = password.as_ref().is_some_and(|p| !p.is_empty());
         // typed, else saved for this hotspot, else the fleet's AP password
         let password = password.filter(|p| !p.is_empty()).or_else(|| saved.get(ssid).cloned()).or_else(|| Some(DEFAULT_PASSWORD.into()));
         let previous = self.wifi.current().await;
@@ -486,12 +533,26 @@ impl App {
                 json!({ "dryRun": true, "would": { "leave": previous, "join": ssid, "password": password.is_some(), "then": format!("drive {AP_IP}") } }),
             );
         }
-        let already_joined = previous.as_deref() == Some(ssid);
+        let mut already_joined = previous.as_deref() == Some(ssid);
         let leaving = self.hotspot.lock().unwrap().previous.clone().or_else(|| previous.clone().filter(|p| p != ssid));
         self.set_hotspot(|l| {
             *l = Link { status: "joining", ssid: Some(ssid.into()), previous: leaving.clone(), error: None, adopted: false };
         });
+        // none typed: the password this computer saved itself (its Wi-Fi menu's) before ours or Unitree's default
+        if !already_joined && !typed {
+            match self.wifi.join_known(ssid).await {
+                Ok(joined) => already_joined = joined,
+                Err(err) => crate::dlog!("hotspot: {ssid} with this computer's saved password: {err}"),
+            }
+        }
         if let Err(err) = if already_joined { Ok(()) } else { self.wifi.join(ssid, password.as_deref()).await } {
+            crate::dlog!("hotspot: couldn't join {ssid}: {err}");
+            // back to the network it left, so this computer keeps its internet while the page asks again
+            if let Some(previous) = &leaving {
+                if let Err(err) = self.wifi.rejoin(previous).await {
+                    crate::dlog!("hotspot: couldn't rejoin {previous}: {err}");
+                }
+            }
             let needs = err.to_lowercase().contains("secret") || err.to_lowercase().contains("password");
             let message = if needs {
                 // a wrong password reads as "secrets were required": forget it so the next try asks
@@ -658,6 +719,8 @@ mod tests {
         let wrong = app.hotspot_connect("GO2-A1B2C3", Some("short".into()), None, None, false).await.unwrap_err();
         assert_eq!(wrong.status, 401, "{}", wrong.message);
         assert!(wrong.message.contains("password"), "the page opens its password field on this: {}", wrong.message);
+        // the failed join left the office Wi-Fi: it's back on it, so this computer keeps its internet
+        assert_eq!(app.wifi.current().await.as_deref(), Some("Office Wi-Fi"));
         let done = app.hotspot_connect("GO2-A1B2C3", None, None, None, false).await.unwrap();
         assert_eq!(done["drive"]["name"], "Go2_A1B2C3");
         assert_eq!(done["hotspot"]["status"], "linked");
@@ -677,6 +740,21 @@ mod tests {
         let turned_down = app.hotspot_connect("GO2-A1B2C3", None, None, None, false).await.unwrap_err();
         assert_eq!(turned_down.status, 401, "{}", turned_down.message);
         assert_eq!(app.hotspot_state()["saved"], json!([]));
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[tokio::test]
+    async fn joins_with_the_password_this_computer_saved() {
+        let dir = std::env::temp_dir().join(format!("go2_hotspot_known_{}", crate::app::now_ms()));
+        let app = App::new(dir.clone(), true);
+        // saved in the OS's Wi-Fi menu with a password that isn't Unitree's default: that one joins, nothing is saved
+        let done = app.hotspot_connect(MOCK_KNOWN, None, None, None, false).await.unwrap();
+        assert_eq!(done["hotspot"]["status"], "linked");
+        assert_eq!(app.hotspot_state()["saved"], json!([]));
+        app.hotspot_restore().await.unwrap();
+        // a typed password goes first, even for a network this computer knows
+        let typed = app.hotspot_connect(MOCK_KNOWN, Some(DEFAULT_PASSWORD.into()), None, None, false).await.unwrap_err();
+        assert_eq!(typed.status, 401, "{}", typed.message);
         let _ = std::fs::remove_dir_all(dir);
     }
 
