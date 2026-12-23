@@ -383,6 +383,8 @@ export const RobotCard = forwardRef<HTMLDivElement, {
         )
     }
     const stale = robot.ipSource === "remembered"
+    // its IP is a dog's own hotspot address: only its hotspot reaches it, so the card offers that instead of Drive
+    const hotspotOnly = robot.ip === "192.168.12.1"
     const classes = ["dog"]
     if (stale) {
         classes.push("cached")
@@ -475,7 +477,7 @@ export const RobotCard = forwardRef<HTMLDivElement, {
                 </div>
                 <div className="acts">
                     <UseIp robot={robot} using={using} />
-                    {hotspot && (!robot.ip || stale) &&
+                    {hotspot && (!robot.ip || stale || hotspotOnly) &&
                         (hotspotLinked ? <span className="dim-badge ok">connected</span> : (
                             <button
                                 type="button"
@@ -487,7 +489,7 @@ export const RobotCard = forwardRef<HTMLDivElement, {
                                 Connect via hotspot
                             </button>
                         ))}
-                    {robot.ip && (
+                    {robot.ip && !(hotspotOnly && hotspot && !hotspotLinked) && (
                         <button
                             type="button"
                             data-ui="panel.drive"
