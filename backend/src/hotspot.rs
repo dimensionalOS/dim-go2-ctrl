@@ -520,8 +520,14 @@ impl App {
         if ssid.is_empty() {
             return Err(HttpError::bad("ssid is required"));
         }
-        if matches!(self.hotspot.lock().unwrap().status, "joining" | "restoring") {
-            return Err(HttpError::conflict("already switching Wi-Fi"));
+        let busy = self.hotspot.lock().unwrap().clone();
+        if matches!(busy.status, "joining" | "restoring") {
+            let what = if busy.status == "joining" {
+                format!("joining {}", busy.ssid.as_deref().unwrap_or("a hotspot"))
+            } else {
+                format!("switching back to {}", busy.previous.as_deref().unwrap_or("the usual Wi-Fi"))
+            };
+            return Err(HttpError::conflict(format!("This computer is still {what}: wait for it to finish, then try again.")));
         }
         let mut saved = self.hotspot_passwords();
         let typed = password.as_ref().is_some_and(|p| !p.is_empty());

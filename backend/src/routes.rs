@@ -600,14 +600,18 @@ pub fn routes() -> Vec<Route> {
                 "dryRun": { "type": "boolean", "description": "true: say what would happen, change nothing" },
             })),
             handler(|app, args| async move {
-                app.hotspot_connect(
-                    &text(&args, "ssid").unwrap_or_default(),
+                let (ssid, password, robot, name, dry_run) = (
+                    text(&args, "ssid").unwrap_or_default(),
                     text(&args, "password"),
                     text(&args, "robot"),
                     text(&args, "name"),
                     flag(&args, "dryRun")?,
-                )
-                .await
+                );
+                // its own task: a dropped request (the page closed, a proxy gave up) can't stop a switch halfway and
+                // leave it "joining" forever (every later switch refused as "already switching Wi-Fi")
+                tokio::spawn(async move { app.hotspot_connect(&ssid, password, robot, name, dry_run).await })
+                    .await
+                    .map_err(|err| HttpError::upstream(format!("the Wi-Fi switch stopped: {err}")))?
             }),
         ),
         route(
