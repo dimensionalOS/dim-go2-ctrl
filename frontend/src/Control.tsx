@@ -453,10 +453,12 @@ export function Control(props: {
     flash: { name: string; ok: boolean; n: number } | null
     onFlash: (name: string, ok: boolean) => void
     onToast: (text: string) => void
-    /** shown in the top bar after the robot's name (the hotspot's way back) */
+    /** shown under Advanced (the hotspot's way back) */
     topSlot?: React.ReactNode
-    /** the Robots tab and the Recordings button: on a phone they take the row under the commands */
+    /** the Recordings button: on a phone it takes the row under the commands */
     footSlot?: React.ReactNode
+    /** the top bar's Robots button: back to the robots panel */
+    onRobots?: () => void
     /** this computer's battery, shown beside the dog's */
     deckBattery?: HostBattery | null
 }) {
@@ -521,6 +523,7 @@ export function Control(props: {
     const [stickFast, setStickFast] = useState(false)
     const { live, status: cameraStatus, ws } = useCamera(drive, video, canvas)
     const [glass, setGlass] = useState(false)
+    const [advanced, setAdvanced] = useState(false)
     /** what the glass-to-glass test reads: the canvas in WebSocket mode, else the WebRTC <video> */
     const wsNow = useRef(ws)
     wsNow.current = ws
@@ -610,6 +613,9 @@ export function Control(props: {
     vectorRef.current = vector
     const boostRef = useRef(speedBoost)
     boostRef.current = speedBoost
+    // one move request in flight at a time: a change while one is out is sent (the latest) as soon as it's answered
+    const sender = useRef<{ send: () => void; inFlight: Promise<unknown> | null; sent: string } | null>(null)
+    const moveKey = () => JSON.stringify([vectorRef.current, boostRef.current])
     useEffect(() => {
         if (!anyAxis || !ready) {
             return
@@ -617,7 +623,21 @@ export function Control(props: {
         // the first move carries when the press began, for the server's latency probe (GET api/drive/latency)
         const pressedAt = Date.now()
         let first = true
-        const send = () => {
+        let again = false
+        let done = false
+        const out: { send: () => void; inFlight: Promise<unknown> | null; sent: string } = {
+            send: () => {},
+            inFlight: null,
+            sent: "",
+        }
+        out.send = () => {
+            if (done) {
+                return
+            }
+            if (out.inFlight) {
+                again = true
+                return
+            }
             const body = {
                 ...vectorRef.current,
                 boost: boostRef.current,
@@ -625,15 +645,35 @@ export function Control(props: {
                 ...(first ? { pressedAt } : {}),
             }
             first = false
-            call("POST", "api/drive/move", body).catch((e) => onToast(e.message))
+            out.sent = moveKey()
+            out.inFlight = call("POST", "api/drive/move", body)
+                .catch((e) => onToast(e.message))
+                .finally(() => {
+                    out.inFlight = null
+                    if (again) {
+                        again = false
+                        out.send()
+                    }
+                })
         }
-        send()
-        const timer = setInterval(send, MOVE_TICK_MS)
+        sender.current = out
+        out.send()
+        // a held stick or key is re-sent so the move doesn't run out (MOVE_HOLD_MS)
+        const timer = setInterval(out.send, MOVE_TICK_MS)
         return () => {
+            done = true
             clearInterval(timer)
-            call("POST", "api/drive/stop").catch(() => {})
+            sender.current = null
+            // after the move in flight, so a late move can't land after the stop
+            Promise.resolve(out.inFlight).finally(() => call("POST", "api/drive/stop").catch(() => {}))
         }
     }, [anyAxis, ready])
+    // a new direction or speed goes now, not at the next re-send
+    useEffect(() => {
+        if (sender.current && sender.current.sent !== moveKey()) {
+            sender.current.send()
+        }
+    }, [vector.forward, vector.strafe, vector.turn, speedBoost])
 
     // keyboard driving, while the setup panel is slid away
     useEffect(() => {
@@ -740,15 +780,13 @@ export function Control(props: {
                     </div>
                     <div>{placeholder}</div>
                 </div>
-                {/* three flex regions: who and how (left), the hotspot's way back (centered), Record and Disconnect (right) */}
+                {/* two flex regions: Robots, the batteries and what's wrong (left), Record (right); the rest is under Advanced */}
                 <div className="ctl-top">
                     <div className="ctl-top-side">
-                        <div className="ctl-id">
-                            <span className="nm">{drive.name}</span>
-                            <span className="ctl-ip dim-mono">
-                                {drive.ip}
-                            </span>
-                        </div>
+                        <button type="button" data-ui="app.show_panel" className="dim-btn sm" onClick={props.onRobots}>
+                            <Icon name="robot" size={13} />
+                            Robots
+                        </button>
                         <Batteries
                             dog={drive.battery}
                             dogLeft={drive.batteryLeft}
@@ -784,30 +822,9 @@ export function Control(props: {
                                 No machine id
                             </span>
                         )}
-                        <PadChip pad={pad} linked={ready} />
                     </div>
-                    <div className="ctl-top-center">{props.topSlot}</div>
                     <div className="ctl-top-side end">
-                        <button
-                            type="button"
-                            data-ui="control.g2g-open"
-                            className="dim-btn sm"
-                            title="Glass-to-glass latency test"
-                            onClick={() => setGlass(true)}
-                        >
-                            Glass-to-glass
-                        </button>
                         <RecordButton record={record} settings={settings} onToast={onToast} />
-                        <button
-                            type="button"
-                            data-ui="control.disconnect"
-                            className="ctl-close dim-btn sm"
-                            title="Disconnect"
-                            onClick={() => call("POST", "api/drive/disconnect").catch(() => {})}
-                        >
-                            <Icon name="close" size={14} />
-                            <span className="ctl-close-label">Disconnect</span>
-                        </button>
                     </div>
                 </div>
                 <ErrorNotice message={drive.status === "error" ? drive.error : null} />
@@ -854,6 +871,65 @@ export function Control(props: {
                         ))}
                     </div>
                 )}
+                {/* the dog's actions down the left, its light and obstacle avoidance on the right */}
+                {/* hidden behind the open robots panel (it would show through it) */}
+                <div className={`cmd-side left${keyboardActive ? "" : " under-panel"}`}>
+                    <div className="cmd-scroll">
+                        {commands.map((c, i) => {
+                            const flashing = flash && flash.name === c.name ? (flash.ok ? " ok" : " err") : ""
+                            const hidden = !visible.includes(c) ? " nomatch" : ""
+                            return (
+                                <button
+                                    type="button"
+                                    key={`${c.name}-${flash?.name === c.name ? flash.n : 0}`}
+                                    data-ui={`control.cmd_${c.name}`}
+                                    className={`act dim-btn sm${i === 0 ? " primary" : ""}${flashing}${hidden}`}
+                                    title={c.description}
+                                    onClick={() => doCommand(c.name)}
+                                >
+                                    {c.label}
+                                </button>
+                            )
+                        })}
+                    </div>
+                </div>
+                <div className="cmd-side right">
+                    <button
+                        type="button"
+                        className={`act light-btn dim-btn sm${drive.light ? " on" : ""}`}
+                        data-ui="control.light"
+                        aria-pressed={!!drive.light}
+                        title={`The head light is ${drive.light ? "on" : "off"}: click to turn it ${
+                            drive.light ? "off" : "on"
+                        }`}
+                        onClick={() =>
+                            call("POST", "api/drive/light", { on: !drive.light }).catch((e) => onToast(e.message))}
+                    >
+                        <Icon name="sun" size={13} />
+                        {drive.light ? "Light on" : "Light off"}
+                    </button>
+                    <button
+                        type="button"
+                        className={`act light-btn dim-btn sm${drive.obstacleAvoidance ? " on" : ""}`}
+                        data-ui="control.obstacle_avoidance"
+                        aria-pressed={!!drive.obstacleAvoidance}
+                        title={drive.obstacleAvoidance == null
+                            ? "The dog hasn't said whether its obstacle avoidance is on: click to turn it on"
+                            : `The dog's obstacle avoidance is ${
+                                drive.obstacleAvoidance ? "on" : "off"
+                            }: click to turn it ${drive.obstacleAvoidance ? "off" : "on"}`}
+                        onClick={() =>
+                            call("POST", "api/drive/obstacle_avoidance", { on: !drive.obstacleAvoidance }).catch((
+                                e,
+                            ) => onToast(e.message))}
+                    >
+                        {drive.obstacleAvoidance == null
+                            ? "Avoidance ?"
+                            : drive.obstacleAvoidance
+                            ? "Avoidance on"
+                            : "Avoidance off"}
+                    </button>
+                </div>
                 <div className="cmd-dock">
                     <MotorHeat celsius={drive.hottestMotor?.celsius} />
                     <span className={`mode-badge dim-badge ${MODE_TONE[drive.mode] ?? ""}`} title="Current dog mode">
@@ -888,86 +964,73 @@ export function Control(props: {
                                 }}
                             />
                         </div>
-                        <div className="cmd-scroll">
-                            {commands.map((c, i) => {
-                                const flashing = flash && flash.name === c.name ? (flash.ok ? " ok" : " err") : ""
-                                const hidden = !visible.includes(c) ? " nomatch" : ""
-                                return (
-                                    <button
-                                        type="button"
-                                        key={`${c.name}-${flash?.name === c.name ? flash.n : 0}`}
-                                        data-ui={`control.cmd_${c.name}`}
-                                        className={`act dim-btn sm${i === 0 ? " primary" : ""}${flashing}${hidden}`}
-                                        title={c.description}
-                                        onClick={() => doCommand(c.name)}
-                                    >
-                                        {c.label}
-                                    </button>
-                                )
-                            })}
+                    </div>
+                </div>
+                <button
+                    type="button"
+                    data-ui="control.advanced"
+                    className={`controls-toggle dim-btn sm${advanced ? " on" : ""}`}
+                    aria-expanded={advanced}
+                    title="The robot, Disconnect, the gamepad, on-screen controls, the hotspot's way back and the glass-to-glass test"
+                    onClick={() => setAdvanced((open) => !open)}
+                >
+                    <Icon name={advanced ? "close" : "settings"} size={13} />
+                    Advanced
+                </button>
+                {advanced && (
+                    <div
+                        className="advanced dim-panel glass"
+                        data-ui="control.advanced_panel"
+                        role="dialog"
+                        aria-label="Advanced"
+                    >
+                        <div className="advanced-id">
+                            <span className="nm">{drive.name}</span>
+                            <span className="ctl-ip dim-mono">{drive.ip}</span>
                         </div>
                         <button
                             type="button"
-                            className={`act light-btn dim-btn sm${drive.light ? " on" : ""}`}
-                            data-ui="control.light"
-                            aria-pressed={!!drive.light}
-                            title={`The head light is ${drive.light ? "on" : "off"}: click to turn it ${
-                                drive.light ? "off" : "on"
-                            }`}
-                            onClick={() =>
-                                call("POST", "api/drive/light", { on: !drive.light }).catch((e) => onToast(e.message))}
+                            data-ui="control.disconnect"
+                            className="ctl-close dim-btn sm"
+                            title="Disconnect"
+                            onClick={() => call("POST", "api/drive/disconnect").catch(() => {})}
                         >
-                            <Icon name="sun" size={13} />
-                            {drive.light ? "Light on" : "Light off"}
+                            <Icon name="close" size={14} />
+                            Disconnect
                         </button>
+                        <PadChip pad={pad} linked={ready} />
+                        {/* on a touchscreen the on-screen arrows are easy to hit by accident: hidden until asked for */}
                         <button
                             type="button"
-                            className={`act light-btn dim-btn sm${drive.obstacleAvoidance ? " on" : ""}`}
-                            data-ui="control.obstacle_avoidance"
-                            aria-pressed={!!drive.obstacleAvoidance}
-                            title={drive.obstacleAvoidance == null
-                                ? "The dog hasn't said whether its obstacle avoidance is on: click to turn it on"
-                                : `The dog's obstacle avoidance is ${
-                                    drive.obstacleAvoidance ? "on" : "off"
-                                }: click to turn it ${drive.obstacleAvoidance ? "off" : "on"}`}
+                            data-ui="control.toggle_onscreen_controls"
+                            className="dim-btn sm"
+                            title={touch
+                                ? "Drive with the MOVE / TURN sticks or the arrow buttons (a gamepad works either way)"
+                                : "Show or hide the on-screen arrow and turn buttons (keyboard and gamepad work either way)"}
                             onClick={() =>
-                                call("POST", "api/drive/obstacle_avoidance", { on: !drive.obstacleAvoidance }).catch((
-                                    e,
-                                ) => onToast(e.message))}
+                                touch
+                                    ? setTouchControls((mode) => (mode === "arrows" ? "sticks" : "arrows"))
+                                    : setShowControls((shown) => !shown)}
                         >
-                            {drive.obstacleAvoidance == null
-                                ? "Avoidance ?"
-                                : drive.obstacleAvoidance
-                                ? "Avoidance on"
-                                : "Avoidance off"}
+                            <Icon name="gamepad" size={13} />
+                            {touch
+                                ? (showSticks ? "On-screen arrows" : "On-screen sticks")
+                                : showControls
+                                ? "Hide on-screen controls"
+                                : "Show on-screen controls"}
                         </button>
+                        {props.topSlot}
                         <button
                             type="button"
-                            className="act dim-btn sm"
-                            data-ui="control.g2g-open-actions"
+                            data-ui="control.g2g-open"
+                            className="dim-btn sm"
                             title="Glass-to-glass latency test"
                             onClick={() => setGlass(true)}
                         >
                             Glass-to-glass
                         </button>
                     </div>
-                </div>
-                {/* on a touchscreen the on-screen arrows are easy to hit by accident: hidden until asked for */}
-                <button
-                    type="button"
-                    data-ui="control.toggle_onscreen_controls"
-                    className="controls-toggle dim-btn sm"
-                    title={touch
-                        ? "Drive with the MOVE / TURN sticks or the arrow buttons (a gamepad works either way)"
-                        : "Show or hide the on-screen arrow and turn buttons (keyboard and gamepad work either way)"}
-                    onClick={() =>
-                        touch
-                            ? setTouchControls((mode) => (mode === "arrows" ? "sticks" : "arrows"))
-                            : setShowControls((shown) => !shown)}
-                >
-                    <Icon name={touch || !showControls ? "gamepad" : "close"} size={13} />
-                    {touch ? (showSticks ? "Arrows" : "Sticks") : showControls ? "Hide controls" : "Show controls"}
-                </button>
+                )}
                 {props.footSlot}
             </div>
         </div>

@@ -333,6 +333,20 @@ export function App() {
     const closeCard = () =>
         card === "setup" ? call("PUT", "api/setup", { step: "done" }).catch(() => {}) : setClosedCard(card)
     // the Robots tab and this app's recordings float on the page's edges; while driving, Control places them (on a phone, the row under the commands)
+    const recordingsButton = (
+        <button
+            type="button"
+            data-ui="app.recordings"
+            className={`rec-fab dim-btn${state?.record.active ? " live" : ""}`}
+            title="This app's recordings: upload, rename, open in Recordings"
+            disabled={!state}
+            onClick={() => setRecordingsOpen(true)}
+        >
+            <Icon name="folder" size={15} />
+            Recordings
+            {!!state?.recordings.length && <span className="rec-fab-n">{state.recordings.length}</span>}
+        </button>
+    )
     const corner = (
         <>
             <div className="edge-tabs dim-tabs vertical">
@@ -345,18 +359,7 @@ export function App() {
                     Robots
                 </button>
             </div>
-            <button
-                type="button"
-                data-ui="app.recordings"
-                className={`rec-fab dim-btn${state?.record.active ? " live" : ""}`}
-                title="This app's recordings: upload, rename, open in Recordings"
-                disabled={!state}
-                onClick={() => setRecordingsOpen(true)}
-            >
-                <Icon name="folder" size={15} />
-                Recordings
-                {!!state?.recordings.length && <span className="rec-fab-n">{state.recordings.length}</span>}
-            </button>
+            {recordingsButton}
         </>
     )
     return (
@@ -648,7 +651,8 @@ export function App() {
                     record={state.record}
                     settings={state.settings}
                     topSlot={<HotspotBanner state={state.hotspot} inline />}
-                    footSlot={corner}
+                    footSlot={recordingsButton}
+                    onRobots={() => setSlid(false)}
                     deckBattery={state.network.battery}
                 />
             )}
