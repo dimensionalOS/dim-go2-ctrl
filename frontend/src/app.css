@@ -152,6 +152,16 @@ body.science:not(.dark) .ctl-top {
     font-size: 40px;
     opacity: 0.5;
 }
+/* the connect failed: the reason in the middle of the screen, in the theme's danger color */
+.cam-ph.failed {
+    color: var(--dimos-desktop--primary--fg--danger);
+    font-size: 15px;
+    max-width: 560px;
+    margin: 0 auto;
+}
+.cam-ph.failed .glyph {
+    opacity: 1;
+}
 /* the speed readout: tucked in the bottom-left corner, see-through until a command moves the dog */
 .vel {
     position: absolute;

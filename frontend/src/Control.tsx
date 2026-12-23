@@ -753,6 +753,8 @@ export function Control(props: {
         ? cameraStatus || "Waiting for video…"
         : drive.status === "reconnecting"
         ? `Reconnecting to ${drive.name}…`
+        : drive.status === "error"
+        ? `Couldn't connect to ${drive.name}: ${drive.error ?? "no reason given"}`
         : `Connecting to ${drive.name}…`
     const dpad: [string, string, string, string][] = [
         ["q", "sl", "rotate-left", "Strafe left"],
@@ -775,9 +777,9 @@ export function Control(props: {
                     style={ws ? { display: "none" } : undefined}
                 />
                 <canvas ref={canvas} className="cam-canvas" style={ws ? undefined : { display: "none" }} />
-                <div className="cam-ph">
+                <div className={`cam-ph${drive.status === "error" ? " failed" : ""}`}>
                     <div className="glyph">
-                        <Icon name="camera" size={40} />
+                        <Icon name={drive.status === "error" ? "warn" : "camera"} size={40} />
                     </div>
                     <div>{placeholder}</div>
                 </div>

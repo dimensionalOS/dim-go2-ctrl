@@ -164,7 +164,10 @@ fn decrypt_data1(data1: &str, data2: i64, aes_keys: &[AesKey]) -> Result<(String
                 }
                 crate::dlog!("aes key from {source} rejected");
             }
-            Err(format!("AES-128 key rejected by the robot (tried {} known keys; GCM tag check failed).", aes_keys.len()))
+            Err(format!(
+                "This dog's AES key isn't saved on this computer: none of its {} saved keys works. Sign in to the Unitree account that owns the dog (Robots → Unitree accounts) to fetch its key, or bring the keys from a computer that has driven it.",
+                aes_keys.len()
+            ))
         }
         _ => Ok((data1.to_string(), None)),
     }
