@@ -44,7 +44,7 @@ const OVERHEAT_ALLOWED: &[&str] = &["lie_down", "sit"];
 fn boost_mult(boost: f64) -> f64 {
     1.0 + (BOOST_MULT - 1.0) * boost.clamp(0.0, 1.0)
 }
-/// sport Move decays on the robot, so a held velocity is re-sent at this rate
+/// sport Move decays on the robot, so a held velocity is re-sent at this rate (a new velocity goes at once: `wake`)
 const DRIVE_TICK: Duration = Duration::from_millis(120);
 /// the first connect is flaky while the robot frees its stale peer slot: keep retrying this long
 const CONNECT_WINDOW: Duration = Duration::from_secs(5);
@@ -188,6 +188,8 @@ pub struct Drive {
     /// the camera over a WebSocket (api/drive/video.ws), for pages whose WebRTC video won't connect
     pub stream: crate::stream::VideoStream,
     closed: AtomicBool,
+    /// a new velocity: the ticker sends it now instead of at its next tick
+    wake: tokio::sync::Notify,
     /// the warning sound repeats while this is set (see overheat_sound)
     alarm: Arc<AtomicBool>,
     app: Weak<App>,
@@ -468,6 +470,7 @@ impl Drive {
             viewers: tokio::sync::Mutex::new(Vec::new()),
             stream: crate::stream::VideoStream::start(),
             closed: AtomicBool::new(false),
+            wake: tokio::sync::Notify::new(),
             alarm: Arc::new(AtomicBool::new(false)),
             app: Arc::downgrade(app),
         });
@@ -646,8 +649,12 @@ impl Drive {
         let weak = Arc::downgrade(&self);
         tokio::spawn(async move {
             loop {
-                tokio::time::sleep(DRIVE_TICK).await;
                 let Some(drive) = weak.upgrade() else { break };
+                // the next re-send, or a new velocity now (one send at a time: a burst of changes sends the latest)
+                tokio::select! {
+                    _ = tokio::time::sleep(DRIVE_TICK) => {}
+                    _ = drive.wake.notified() => {}
+                }
                 if drive.is_closed() {
                     break;
                 }
@@ -833,7 +840,13 @@ impl Drive {
         if dry_run && !self.dry {
             return Ok(reply);
         }
-        let still = self.state.lock().unwrap().move_until.is_none_or(|until| Instant::now() >= until);
+        let (still, changed) = {
+            let state = self.state.lock().unwrap();
+            (
+                state.move_until.is_none_or(|until| Instant::now() >= until),
+                state.velocity != (forward, strafe, turn) || state.boost != boost.clamp(0.0, 1.0),
+            )
+        };
         if still && (forward != 0.0 || strafe != 0.0 || turn != 0.0) {
             crate::latency::start(pressed_ms, (forward * MAX_FORWARD * mult, strafe * MAX_LATERAL * mult, turn * MAX_YAW * mult));
         }
@@ -842,6 +855,9 @@ impl Drive {
             s.boost = boost.clamp(0.0, 1.0);
             s.move_until = Some(Instant::now() + duration);
         });
+        if still || changed {
+            self.wake.notify_one();
+        }
         reply["mode"] = json!(mode);
         Ok(reply)
     }
