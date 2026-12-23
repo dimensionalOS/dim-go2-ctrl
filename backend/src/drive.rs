@@ -409,6 +409,13 @@ impl Drive {
         aes_key: Option<String>,
         dry_run: bool,
     ) -> Result<Value, HttpError> {
+        // 192.168.12.1 is a dog's own hotspot: off it nothing answers there (an 8 s wait that ends in "unreachable")
+        if !dry_run && ip == crate::hotspot::AP_IP && !app.wifi.on_hotspot().await {
+            let on = app.wifi.current().await.map(|ssid| format!("on {ssid}")).unwrap_or_else(|| "not on its Wi-Fi".into());
+            return Err(HttpError::conflict(format!(
+                "{name} is at {ip}, which only answers on the dog's own hotspot, and this computer is {on}. Use Connect via hotspot for it, or put the dog on this Wi-Fi."
+            )));
+        }
         let given = match aes_key.filter(|k| !k.is_empty()) {
             Some(key) => {
                 crate::robot_rtc::parse_aes_key(&key).map_err(HttpError::bad)?;
