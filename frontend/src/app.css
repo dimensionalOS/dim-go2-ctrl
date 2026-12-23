@@ -2159,6 +2159,22 @@ body.science.dark .big-check input:checked + .box.box::after {
 .reopen.reopen.dim-tab.dim-tab.dim-tab {
     background-color: color-mix(in srgb, var(--dimos-desktop--primary--fg--muted) 40%, transparent);
 }
+/* the buttons over the video: a strong gray backing so they read over any frame (Jeff 2026-12-23: hard to see) */
+.ctl .act.dim-btn.dim-btn.dim-btn:not(.primary),
+.ctl .dbtn.dim-btn.dim-btn.dim-btn,
+.ctl .light-btn.dim-btn.dim-btn.dim-btn:not(.on),
+.ctl .controls-toggle.dim-btn.dim-btn.dim-btn,
+.ctl-top .dim-btn.dim-btn.dim-btn:not(.rec-btn):not(.rec-more),
+.ctl .advanced .dim-btn.dim-btn.dim-btn,
+.ctl-top .deck-batt.deck-batt.deck-batt.dim-badge,
+.rec-fab.rec-fab.dim-btn.dim-btn.dim-btn {
+    background-color: color-mix(in srgb, var(--dimos-desktop--primary--fg--muted) 70%, transparent);
+    color: #fff; /* theme-ok: over live video, white reads on any frame, the same in every theme on purpose */
+}
+/* the battery box's labels, numbers and times in white too (its muted grays vanished over the video) */
+.ctl-top .deck-batt * {
+    color: #fff; /* theme-ok: over live video, white reads on any frame, the same in every theme on purpose */
+}
 /* Recordings and Advanced sit over the video: white labels in every theme (Jeff 2026-12-23) */
 .rec-fab.rec-fab.dim-btn.dim-btn.dim-btn,
 .controls-toggle.controls-toggle.dim-btn.dim-btn.dim-btn {
