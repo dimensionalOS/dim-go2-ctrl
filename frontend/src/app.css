@@ -2171,6 +2171,18 @@ body.science.dark .big-check input:checked + .box.box::after {
     background-color: color-mix(in srgb, var(--dimos-desktop--primary--fg--muted) 70%, transparent);
     color: #fff; /* theme-ok: over live video, white reads on any frame, the same in every theme on purpose */
 }
+/* the actions down the left: nearly solid, labels with a shadow; Stand (the first, primary) a solid accent */
+.ctl .cmd-side .act.dim-btn.dim-btn.dim-btn:not(.primary) {
+    background-color: color-mix(in srgb, var(--dimos-desktop--primary--fg--muted) 88%, black);
+}
+.ctl .cmd-side .act.dim-btn.dim-btn.dim-btn.primary {
+    background-color: color-mix(in srgb, var(--dimos-desktop--primary--fg--accent) 70%, black);
+    color: #fff; /* theme-ok: over live video, white reads on any frame, the same in every theme on purpose */
+}
+.ctl .cmd-side .act.dim-btn.dim-btn.dim-btn {
+    font-weight: 600;
+    text-shadow: 0 1px 2px rgb(0 0 0 / 0.7); /* theme-ok: a shadow lifting the label off live video, every theme */
+}
 /* the battery box's labels, numbers and times in white too (its muted grays vanished over the video) */
 .ctl-top .deck-batt * {
     color: #fff; /* theme-ok: over live video, white reads on any frame, the same in every theme on purpose */
