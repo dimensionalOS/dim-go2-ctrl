@@ -156,6 +156,7 @@ impl Switcher for Nmcli {
         text.lines().find_map(|l| l.strip_prefix("yes:")).map(|s| s.replace("\\:", ":")).filter(|s| !s.is_empty())
     }
     async fn join(&self, ssid: &str, password: Option<&str>) -> Result<(), String> {
+        fresh_scan(ssid).await;
         if let Some(password) = password.filter(|p| !p.is_empty()) {
             // Explicit WPA-PSK avoids NetworkManager creating an incomplete security section.
             // Keep our profile separate from manually configured connections.
@@ -197,6 +198,7 @@ impl Switcher for Nmcli {
     }
     async fn join_known(&self, ssid: &str) -> Result<bool, String> {
         let Some(profile) = nmcli_own_profile(ssid).await else { return Ok(false) };
+        fresh_scan(ssid).await;
         run("nmcli", &["--wait", JOIN_WAIT, "connection", "up", "id", &profile]).await.map(|_| true)
     }
     async fn rejoin(&self, ssid: &str) -> Result<(), String> {
@@ -225,6 +227,14 @@ impl Switcher for Nmcli {
 const DOG_PRIORITY: &str = "-10";
 /// seconds nmcli waits for a join before giving up (inside LINK_TIMEOUT, so the page hears why)
 const JOIN_WAIT: &str = "20";
+
+/// a scan for just this network first: a dog's hotspot comes and goes in the background scans, and NetworkManager fails a
+/// join for a network missing from its last scan ("ssid-not-found") instead of looking again
+async fn fresh_scan(ssid: &str) {
+    // `list --rescan yes` waits for the scan to finish (`rescan` alone only asks for one)
+    let _ = run("nmcli", &["device", "wifi", "rescan", "ssid", ssid]).await;
+    let _ = run("nmcli", &["-t", "-f", "SSID", "device", "wifi", "list", "--rescan", "yes"]).await;
+}
 
 /// a Wi-Fi profile for `ssid` this computer made itself (SteamOS's Wi-Fi menu), not this app's "dimOS Go2 <ssid>"
 async fn nmcli_own_profile(ssid: &str) -> Option<String> {
