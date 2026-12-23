@@ -2304,11 +2304,7 @@ body .overheat-back .overheat.dim-modal > header {
 }
 @keyframes motor-heat-pulse {
     50% {
-        background: color-mix(
-            in srgb,
-            currentColor 35%,
-            rgba(0, 0, 0, 0.6)
-        ); /* theme-ok: over live video: a fixed dark backing and white marks so it reads over any camera picture, in every theme */
+        background: color-mix(in srgb, currentColor 35%, rgba(0, 0, 0, 0.6)); /* theme-ok: over live video: a fixed dark backing and white marks so it reads over any camera picture, in every theme */
     }
 }
 
