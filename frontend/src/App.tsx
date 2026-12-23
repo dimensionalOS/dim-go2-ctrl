@@ -479,15 +479,7 @@ export function App() {
 
             <div className={`panel dim-panel${slid ? " slid" : ""}`}>
                 <div className="p-head">
-                    <span className="t dim-label">Robots</span>
-                    {state?.network.mock && <span className="dim-badge warn">Mock</span>}
-                    <span className="spacer" />
-                    <Batteries
-                        dog={drive.active ? drive.battery : null}
-                        dogLeft={drive.active ? drive.batteryLeft : null}
-                        deck={state?.network.battery}
-                        motor={drive.active ? drive.hottestMotor : null}
-                    />
+                    {/* back first, on the left: the panel slides away to the left */}
                     <button
                         type="button"
                         data-ui="app.hide_panel"
@@ -497,6 +489,15 @@ export function App() {
                     >
                         <Icon name="chevron-left" size={16} />
                     </button>
+                    <span className="t dim-label">Robots</span>
+                    {state?.network.mock && <span className="dim-badge warn">Mock</span>}
+                    <span className="spacer" />
+                    <Batteries
+                        dog={drive.active ? drive.battery : null}
+                        dogLeft={drive.active ? drive.batteryLeft : null}
+                        deck={state?.network.battery}
+                        motor={drive.active ? drive.hottestMotor : null}
+                    />
                 </div>
                 <ManualDrive
                     inputRef={manualInput}
