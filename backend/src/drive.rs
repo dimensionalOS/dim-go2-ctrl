@@ -686,15 +686,24 @@ impl Drive {
                     Tick::Move(x, y, z) => {
                         if let Some(conn) = conn {
                             conn.sport(SPORT_MOVE, Some(json!({ "x": x, "y": y, "z": z }))).await;
+                            crate::latency::sent();
                         }
                     }
                     Tick::Stop => {
+                        let (speed, yaw_speed) = crate::health::current_motion();
+                        crate::latency::stop(speed, yaw_speed);
                         if let Some(conn) = conn {
                             conn.sport(SPORT_STOP_MOVE, None).await;
                         }
                         drive.publish();
                     }
                     Tick::Idle => {}
+                }
+                if let Some(app) = drive.app.upgrade() {
+                    for probe in crate::latency::take_finished() {
+                        crate::dlog!("{}", crate::latency::describe(&probe));
+                        app.publish(json!({ "type": "latency", "latency": probe }));
+                    }
                 }
             }
         });
@@ -789,7 +798,17 @@ impl Drive {
     }
 
     /// Drives at a normalized velocity for `duration` (re-sent every 120 ms, then a stop), replacing any earlier move.
-    pub fn drive(&self, forward: f64, strafe: f64, turn: f64, boost: f64, duration: Duration, dry_run: bool) -> Result<Value, HttpError> {
+    /// `pressed_ms`: when the page's press began (its Date.now()), for the latency probe (latency.rs).
+    pub fn drive(
+        &self,
+        forward: f64,
+        strafe: f64,
+        turn: f64,
+        boost: f64,
+        duration: Duration,
+        dry_run: bool,
+        pressed_ms: Option<u64>,
+    ) -> Result<Value, HttpError> {
         crate::dlog!("move forward {forward} strafe {strafe} turn {turn} boost {boost} for {duration:?} (dry {dry_run})");
         if let Err(err) = self.ready() {
             crate::dlog!("move refused: {}", err.message);
@@ -814,6 +833,10 @@ impl Drive {
         if dry_run && !self.dry {
             return Ok(reply);
         }
+        let still = self.state.lock().unwrap().move_until.is_none_or(|until| Instant::now() >= until);
+        if still && (forward != 0.0 || strafe != 0.0 || turn != 0.0) {
+            crate::latency::start(pressed_ms, (forward * MAX_FORWARD * mult, strafe * MAX_LATERAL * mult, turn * MAX_YAW * mult));
+        }
         self.set(|s| {
             s.velocity = (forward, strafe, turn);
             s.boost = boost.clamp(0.0, 1.0);
@@ -828,6 +851,10 @@ impl Drive {
         self.ready()?;
         if dry_run && !self.dry {
             return Ok(json!({ "dryRun": true, "sent": false, "sends": [{ "sport": "StopMove", "apiId": SPORT_STOP_MOVE }] }));
+        }
+        if self.state.lock().unwrap().moving {
+            let (speed, yaw_speed) = crate::health::current_motion();
+            crate::latency::stop(speed, yaw_speed);
         }
         self.set(|s| {
             s.move_until = None;

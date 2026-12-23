@@ -20,6 +20,7 @@ pub mod macos_wifi;
 pub mod drive;
 pub mod rx;
 pub mod health;
+pub mod latency;
 pub mod hotspot;
 mod lan;
 mod protocol;

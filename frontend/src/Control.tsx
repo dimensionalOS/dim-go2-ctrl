@@ -614,9 +614,19 @@ export function Control(props: {
         if (!anyAxis || !ready) {
             return
         }
-        const send = () =>
-            call("POST", "api/drive/move", { ...vectorRef.current, boost: boostRef.current, durationMs: MOVE_HOLD_MS })
-                .catch((e) => onToast(e.message))
+        // the first move carries when the press began, for the server's latency probe (GET api/drive/latency)
+        const pressedAt = Date.now()
+        let first = true
+        const send = () => {
+            const body = {
+                ...vectorRef.current,
+                boost: boostRef.current,
+                durationMs: MOVE_HOLD_MS,
+                ...(first ? { pressedAt } : {}),
+            }
+            first = false
+            call("POST", "api/drive/move", body).catch((e) => onToast(e.message))
+        }
         send()
         const timer = setInterval(send, MOVE_TICK_MS)
         return () => {

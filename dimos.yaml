@@ -326,6 +326,13 @@ provides:
                     Close the drive session (stops any move, and finishes a recording in progress, first): answers {closed:
                     the session's last state}; 409 when none is open
                 x-when: you are done driving a robot
+        /api/drive/latency:
+            get:
+                summary: >-
+                    Control latency, from each still→moving press to the dog's odometry moving (and each stop to it
+                    stopping): answers {move, stop: each hop's median and count, probes: the last 100, active}. The dog's
+                    speed streams while recording
+                x-when: driving feels laggy and you want to know where the time goes
         /api/drive/move:
             post:
                 description: >-
@@ -352,6 +359,9 @@ provides:
                                         type: number
                                     forward:
                                         description: -1..1, positive = forward
+                                        type: number
+                                    pressedAt:
+                                        description: when the press began (the page's Date.now()), for GET api/drive/latency
                                         type: number
                                     run:
                                         description: "full boost (boost: 1)"

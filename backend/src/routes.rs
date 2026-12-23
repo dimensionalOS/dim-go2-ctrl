@@ -246,6 +246,7 @@ pub fn routes() -> Vec<Route> {
                 "boost": { "type": "number", "description": "0..1 (a trigger's pull): up to 1.5× faster" },
                 "run": { "type": "boolean", "description": "full boost (boost: 1)" },
                 "durationMs": { "type": "number", "description": "how long, 100..5000 (default 500)" },
+                "pressedAt": { "type": "number", "description": "when the press began (the page's Date.now()), for GET api/drive/latency" },
                 "dryRun": { "type": "boolean", "description": DRY_RUN },
             })),
             handler(|app, args| async move {
@@ -270,11 +271,26 @@ pub fn routes() -> Vec<Route> {
                 let dry_run = flag(&args, "dryRun")?;
                 let drive = app.drive.lock().await.clone();
                 match drive {
-                    Some(drive) => drive.drive(axes[0], axes[1], axes[2], boost, Duration::from_millis(duration as u64), dry_run),
+                    Some(drive) => drive.drive(
+                        axes[0],
+                        axes[1],
+                        axes[2],
+                        boost,
+                        Duration::from_millis(duration as u64),
+                        dry_run,
+                        number(&args, "pressedAt")?.map(|ms| ms as u64),
+                    ),
                     None if dry_run => Ok(json!({ "dryRun": true, "sent": false, "note": "no drive session is open: nothing reaches a robot until POST api/drive/connect" })),
                     None => Err(HttpError::conflict("no robot connected — POST api/drive/connect first")),
                 }
             }),
+        ),
+        route(
+            "GET",
+            "api/drive/latency",
+            "Control latency, from each still→moving press to the dog's odometry moving (and each stop to it stopping): the last 100 probes and each hop's median. The dog's speed streams while recording",
+            None,
+            handler(|_app, _| async move { Ok(crate::latency::report()) }),
         ),
         route(
             "POST",

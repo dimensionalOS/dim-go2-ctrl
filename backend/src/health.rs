@@ -48,6 +48,12 @@ struct Motion {
 static MOTION: Mutex<Motion> =
     Mutex::new(Motion { speed: 0.0, yaw_speed: 0.0, position: None, at_ms: 0, implied_speed: 0.0 });
 
+/// The dog's last odometry speed: m/s over the ground, rad/s yaw.
+pub fn current_motion() -> (f64, f64) {
+    let motion = MOTION.lock().unwrap();
+    (motion.speed, motion.yaw_speed)
+}
+
 /// Any message from the dog.
 pub fn robot_rx() {
     LAST_RX_MS.store(now_ms(), Ordering::Relaxed);
@@ -65,6 +71,7 @@ pub fn robot_motion(data: &Value) {
         motion.speed = x.hypot(y);
     }
     motion.yaw_speed = data["yaw_speed"].as_f64().unwrap_or(motion.yaw_speed);
+    crate::latency::odom(motion.speed, motion.yaw_speed);
     if let Some(position) = triple(&data["position"]) {
         if let Some(last) = motion.position {
             let dt = now.saturating_sub(motion.at_ms) as f64 / 1000.0;
