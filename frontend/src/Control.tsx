@@ -61,7 +61,8 @@ const MODE_LABEL: Record<string, string> = {
 
 /** The camera: a receive-only WebRTC peer with the backend, which forwards the robot's track. */
 /** whether the on-screen driving buttons are shown (localStorage) */
-const SHOW_CONTROLS_KEY = "go2dash.showControls"
+/** hidden by default, touchscreen or not (Jeff 2026-12-23); a new key, so an old "shown" doesn't carry over */
+const SHOW_CONTROLS_KEY = "go2dash.onscreenControls"
 /** on a touchscreen: "sticks" (MOVE / TURN, the default) or "arrows" (the on-screen arrow buttons) */
 const TOUCH_CONTROLS_KEY = "go2dash.touchControls"
 
@@ -517,8 +518,8 @@ export function Control(props: {
     const touch = useCoarsePointer()
     const [touchControls, setTouchControls] = useState<string>(() => stored(TOUCH_CONTROLS_KEY, "sticks"))
     useEffect(() => store(TOUCH_CONTROLS_KEY, touchControls), [touchControls])
-    const showSticks = touch && touchControls !== "arrows"
-    const showDpad = touch ? !showSticks : showControls
+    const showSticks = showControls && touch && touchControls !== "arrows"
+    const showDpad = showControls && !showSticks
     const [stickAxes, setStickAxes] = useState<Axes>(ZERO_AXES)
     const [stickFast, setStickFast] = useState(false)
     const { live, status: cameraStatus, ws } = useCamera(drive, video, canvas)
@@ -1004,21 +1005,23 @@ export function Control(props: {
                             type="button"
                             data-ui="control.toggle_onscreen_controls"
                             className="dim-btn sm"
-                            title={touch
-                                ? "Drive with the MOVE / TURN sticks or the arrow buttons (a gamepad works either way)"
-                                : "Show or hide the on-screen arrow and turn buttons (keyboard and gamepad work either way)"}
-                            onClick={() =>
-                                touch
-                                    ? setTouchControls((mode) => (mode === "arrows" ? "sticks" : "arrows"))
-                                    : setShowControls((shown) => !shown)}
+                            title="Show or hide the on-screen driving controls (a gamepad and the keyboard work either way)"
+                            onClick={() => setShowControls((shown) => !shown)}
                         >
                             <Icon name="gamepad" size={13} />
-                            {touch
-                                ? (showSticks ? "On-screen arrows" : "On-screen sticks")
-                                : showControls
-                                ? "Hide on-screen controls"
-                                : "Show on-screen controls"}
+                            {showControls ? "Hide on-screen controls" : "Show on-screen controls"}
                         </button>
+                        {touch && showControls && (
+                            <button
+                                type="button"
+                                data-ui="control.touch_controls_mode"
+                                className="dim-btn sm"
+                                title="Drive with the MOVE / TURN sticks or the arrow buttons"
+                                onClick={() => setTouchControls((mode) => (mode === "arrows" ? "sticks" : "arrows"))}
+                            >
+                                {showSticks ? "Use arrow buttons" : "Use sticks"}
+                            </button>
+                        )}
                         {props.topSlot}
                         <button
                             type="button"
