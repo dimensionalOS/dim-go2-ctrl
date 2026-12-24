@@ -2,7 +2,8 @@
     "lock": false,
     "tasks": {
         "check-endpoints": "deno run -A scripts/check_endpoints.ts",
-        "update-hashes": "deno run -A scripts/update_hashes.ts"
+        "update-hashes": "deno run -A scripts/update_hashes.ts",
+        "check-locks": "deno run -A scripts/check_locks.ts"
     },
     "fmt": {
         "indentWidth": 4,

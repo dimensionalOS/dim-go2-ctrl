@@ -1,7 +1,10 @@
 // Refreshes flake.nix's fixed-output hash for this machine: the frontend's `deno install` (frontendModules, one hash per
 // system). It is blanked, built, and set to the hash nix reports. Run after changing frontend/deno.json or deno.lock;
 // other systems' hashes are refreshed the same way on a machine of that system (CI's ubuntu runner is x86_64-linux).
+// Its inputs then go in nix_hash_inputs.json, which `deno task check-locks` compares with the files.
 //   deno task update-hashes
+import { recordInputs } from "./check_locks.ts"
+
 const flake = new URL("../flake.nix", import.meta.url)
 const system = new TextDecoder().decode(
     (await new Deno.Command("nix", { args: ["eval", "--impure", "--raw", "--expr", "builtins.currentSystem"] })
@@ -41,4 +44,5 @@ const pattern = new RegExp(`${system} = "[^"]*";`)
 const old = setHash(pattern, "")
 const got = await gotHash("frontendModules")
 setHash(pattern, got ?? old)
+await recordInputs("frontendModules")
 console.log(`frontendModules (${system}): ${got && got !== old ? `${old || "(none)"} -> ${got}` : "unchanged"}`)

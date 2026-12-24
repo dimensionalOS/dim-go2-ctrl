@@ -1,0 +1,8 @@
+{
+    "frontendModules": {
+        "aarch64-darwin": "5b54e5c14b9f3cbaa4c8814691d326d8812d3fd4e84eec7b04da6f5f352e4bbf",
+        "aarch64-linux": "5b54e5c14b9f3cbaa4c8814691d326d8812d3fd4e84eec7b04da6f5f352e4bbf",
+        "x86_64-darwin": "5b54e5c14b9f3cbaa4c8814691d326d8812d3fd4e84eec7b04da6f5f352e4bbf",
+        "x86_64-linux": "5b54e5c14b9f3cbaa4c8814691d326d8812d3fd4e84eec7b04da6f5f352e4bbf"
+    }
+}
